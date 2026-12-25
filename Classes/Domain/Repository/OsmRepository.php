@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Domain\Repository;
 
+use Psr\Http\Message\ServerRequestInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
+use TYPO3\CMS\Core\Http\ApplicationType;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject;
 use TYPO3\CMS\Extbase\Persistence\Repository;
 
 /***************************************************************
@@ -107,7 +112,9 @@ class OsmRepository extends Repository
 
         $markers = [];
         foreach ($query->matching($query->in('uid', $uids))->execute() as $marker) {
-            $markers[(int)$marker->getUid()] = $marker;
+            // getUid() is the uid of the default language, also if a translated record was selected
+            $markers[(int)$marker->_getProperty(AbstractDomainObject::PROPERTY_LOCALIZED_UID)] = $marker;
+            $markers[(int)$marker->getUid()] ??= $marker;
         }
 
         return $markers;
@@ -126,6 +133,12 @@ class OsmRepository extends Repository
         }
 
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(self::TT_ADDRESS_TABLE);
+        if (($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface
+            && ApplicationType::fromRequest($GLOBALS['TYPO3_REQUEST'])->isFrontend()
+        ) {
+            // Adds the access rights of the visitor and the current workspace
+            $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
+        }
         $rows = $queryBuilder
             // All fields: the language overlay needs those of the translation handling
             ->select('*')
@@ -134,12 +147,24 @@ class OsmRepository extends Repository
             ->executeQuery()
             ->fetchAllAssociative();
 
+        // Same rule as for map records: a record without translation is displayed in the default language
+        $languageAspect = GeneralUtility::makeInstance(Context::class)->getAspect('language');
+        $languageAspect = new LanguageAspect(
+            $languageAspect->getId(),
+            $languageAspect->getContentId(),
+            LanguageAspect::OVERLAYS_MIXED,
+            $languageAspect->getFallbackChain()
+        );
         $pageRepository = GeneralUtility::makeInstance(PageRepository::class);
         $markers = [];
         foreach ($rows as $row) {
             $uid = (int)$row['uid'];
-            $row = $pageRepository->getLanguageOverlay(self::TT_ADDRESS_TABLE, $row);
-            if ($row === null) {
+            $pageRepository->versionOL(self::TT_ADDRESS_TABLE, $row);
+            if (is_array($row)) {
+                $row = $pageRepository->getLanguageOverlay(self::TT_ADDRESS_TABLE, $row, $languageAspect);
+            }
+            // Deleted or hidden in the current workspace
+            if (!is_array($row)) {
                 continue;
             }
             $address = array_filter(
