@@ -40,6 +40,46 @@ Read it before you use this server : https://operations.osmfoundation.org/polici
 
 
 
+Content Security Policy
+-----------------------
+
+If the feature "security.frontend.enforceContentSecurityPolicy" is enabled, allow the servers used by the maps in config/sites/<site>/csp.yaml.
+Keep only the map servers of the styles you use. The lines cdnjs.cloudflare.com, cdn.jsdelivr.net and api.mapbox.com are not needed if Leaflet is not loaded from a Content Delivery Network. Keep 'nonce-proxy' in both cases: it allows the inline code of the maps.
+
+.. code-block:: yaml
+
+   inheritDefault: true
+   mutations:
+     - mode: extend
+       directive: script-src
+       sources:
+         - "'nonce-proxy'"
+         - "https://cdnjs.cloudflare.com"
+         - "https://cdn.jsdelivr.net"
+         - "https://api.mapbox.com"
+     - mode: extend
+       directive: style-src
+       sources:
+         - "'nonce-proxy'"
+         - "https://cdnjs.cloudflare.com"
+         - "https://cdn.jsdelivr.net"
+         - "https://api.mapbox.com"
+     - mode: extend
+       directive: img-src
+       sources:
+         - "data:"
+         - "https://cdnjs.cloudflare.com"
+         - "https://api.mapbox.com"
+         - "https://*.openstreetmap.org"
+         - "https://*.openstreetmap.fr"
+         - "https://*.openstreetmap.de"
+         - "https://*.opentopomap.org"
+         - "https://*.mtbmap.cz"
+         - "https://*.osm.ch"
+         - "https://server.arcgisonline.com"
+         - "https://watercolormaps.collection.cooperhewitt.org"
+
+
 .. figure:: ../Images/AdministratorManual/plugin_configuration.png
    :width: 677px
    :alt: OSM plugin configuration

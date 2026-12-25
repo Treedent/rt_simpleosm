@@ -115,13 +115,15 @@ class OsmController extends ActionController
             . ' height: ' . $this->sanitizeCssValue('MapHeight', '400px') . ';'
             . ' border-radius: ' . $this->sanitizeCssValue('BorderRadiusMap', '0') . ';'
             . ' }',
-            true
+            true,
+            useNonce: true
         );
 
         $this->pageRenderer->addCssInlineBlock(
             'rtSimpleosmGreyscale',
             '.' . TileProviders::GREYSCALE_CLASS . ' { filter: grayscale(1); }',
-            true
+            true,
+            useNonce: true
         );
 
         $map = 'window[\'map_' . $cUid . '\']';
@@ -239,7 +241,7 @@ class OsmController extends ActionController
         }
 
         // Renders map leaflet script
-        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, true);
+        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, true, useNonce: true);
         $this->view->assign('cUid', $cUid);
 
         return $this->htmlResponse();
