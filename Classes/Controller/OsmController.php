@@ -34,6 +34,33 @@ class OsmController extends ActionController
     private const CSS_PATH = 'EXT:rt_simpleosm/Resources/Public/Css/';
     private const JS_PATH = 'EXT:rt_simpleosm/Resources/Public/JavaScript/';
 
+    /**
+     * Leaflet and its plugins: file in the extension, URL and integrity hash of the same version on a CDN.
+     * The hash has to be updated together with the URL, otherwise browsers refuse the file.
+     */
+    private const LIBRARIES = [
+        'leaflet' => [
+            'css' => ['leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb'],
+            'js' => ['leaflet.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js', 'sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO'],
+        ],
+        'fullscreen' => [
+            'css' => ['leaflet.fullscreen.min.css', 'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css', 'sha384-t17w2haSDwLp3KSAOHF7+VI9q2maRMLDhnIyU/JasjeWyxcN3YOcrD7T95CiJSWE'],
+            'js' => ['Leaflet.fullscreen.min.js', 'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js', 'sha384-btJhAWztz7ttA6ibFC5ppM39nkCPK6CWzRVmsaLcDn37mA3x1TzF1DbFwa6tJpTN'],
+        ],
+        'miniMap' => [
+            'css' => ['Control.MiniMap.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css', 'sha384-fJfuZkkcvs8WaA4EwtvOnAdWCnya8UJs3liz2V87teR6CERxOgK/sAs+Qtemadnv'],
+            'js' => ['Control.MiniMap.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js', 'sha384-s+UjUz5AYaOKTypfMOTUwRsgophnJbGXlggAD/BqTA1iRFjRK9IK0FOddzOe0b4N'],
+        ],
+        'markerCluster' => [
+            'css' => ['MarkerCluster.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/2.0.0/MarkerCluster.Default.min.css', 'sha384-0rFyUzq7pHwgFO4oNMgKGvzYb4TkAaLcMuveHhrG+OVp3w5ebs1Y/GZcdwJbjbVr'],
+            'js' => ['leaflet.markercluster.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/2.0.0/leaflet.markercluster-global.min.js', 'sha384-U5qFvEu5ZMOtmrFNTJV1e8DveyP1NLx/zrM8l+/Cdsg1DRKMsC79wSWaqlC6Ajit'],
+        ],
+        'gestureHandling' => [
+            'css' => ['leaflet-gesture-handling.min.css', 'https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.css', 'sha384-IKK988kZjVpx+y4Iqax/6yU7EVQx/sHewAKb/iqDCb9tCtgy25bGk5ZINDla9rgv'],
+            'js' => ['leaflet-gesture-handling.min.js', 'https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js', 'sha384-TqJpQ0URK8MzCC4s3ekivmwQmVfay3oiXhBt/Vl5nViiMrO7+rdFTc5VKDeUuto8'],
+        ],
+    ];
+
     public function __construct(
         protected readonly OsmRepository $osmRepository,
         protected readonly PageRenderer $pageRenderer,
@@ -224,75 +251,36 @@ class OsmController extends ActionController
     private function addAssets(bool $fullScreen, bool $miniMap, bool $captionMenu, bool $clusterMarkers, bool $gestureHandling): void
     {
         $useCdn = !empty($this->extensionConfiguration->get('rt_simpleosm')['useCdn']);
-        $compress = !$useCdn;
+        $libraries = array_keys(array_filter([
+            'leaflet' => true,
+            'fullscreen' => $fullScreen,
+            'miniMap' => $miniMap,
+            'markerCluster' => $clusterMarkers,
+            'gestureHandling' => $gestureHandling,
+        ]));
 
-        $this->pageRenderer->addCssLibrary(
-            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css' : self::CSS_PATH . 'leaflet.min.css',
-            compress: $compress,
-            forceOnTop: true,
-            excludeFromConcatenation: true
-        );
-        $this->pageRenderer->addJsFooterLibrary(
-            'leafletJS',
-            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js' : self::JS_PATH . 'leaflet.min.js',
-            compress: $compress,
-            forceOnTop: true,
-            excludeFromConcatenation: true
-        );
+        foreach ($libraries as $library) {
+            $isLeaflet = $library === 'leaflet';
 
-        if ($fullScreen) {
-            $this->pageRenderer->addCssFile(
-                $useCdn ? 'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css' : self::CSS_PATH . 'leaflet.fullscreen.min.css',
-                compress: $compress,
-                excludeFromConcatenation: true
+            [$file, $cdnUrl, $integrity] = self::LIBRARIES[$library]['css'];
+            // Libraries are printed before files: Leaflet comes before its plugins
+            $this->pageRenderer->{$isLeaflet ? 'addCssLibrary' : 'addCssFile'}(
+                $useCdn ? $cdnUrl : self::CSS_PATH . $file,
+                compress: !$useCdn,
+                forceOnTop: $isLeaflet,
+                excludeFromConcatenation: true,
+                tagAttributes: $useCdn ? ['integrity' => $integrity, 'crossorigin' => 'anonymous'] : []
             );
+
+            [$file, $cdnUrl, $integrity] = self::LIBRARIES[$library]['js'];
             $this->pageRenderer->addJsFooterLibrary(
-                'leafletFullscreenJS',
-                $useCdn ? 'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js' : self::JS_PATH . 'Leaflet.fullscreen.min.js',
-                compress: $compress,
-                excludeFromConcatenation: true
-            );
-        }
-
-        if ($miniMap) {
-            $this->pageRenderer->addCssFile(
-                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css' : self::CSS_PATH . 'Control.MiniMap.min.css',
-                compress: $compress,
-                excludeFromConcatenation: true
-            );
-            $this->pageRenderer->addJsFooterLibrary(
-                'leafletMiniMapJS',
-                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js' : self::JS_PATH . 'Control.MiniMap.min.js',
-                compress: $compress,
-                excludeFromConcatenation: true
-            );
-        }
-
-        if ($clusterMarkers) {
-            $this->pageRenderer->addCssFile(
-                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/2.0.0/MarkerCluster.Default.min.css' : self::CSS_PATH . 'MarkerCluster.min.css',
-                compress: $compress,
-                excludeFromConcatenation: true
-            );
-            $this->pageRenderer->addJsFooterLibrary(
-                'leafletMarkerClusterJS',
-                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/2.0.0/leaflet.markercluster-global.min.js' : self::JS_PATH . 'leaflet.markercluster.min.js',
-                compress: $compress,
-                excludeFromConcatenation: true
-            );
-        }
-
-        if ($gestureHandling) {
-            $this->pageRenderer->addCssFile(
-                $useCdn ? 'https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.css' : self::CSS_PATH . 'leaflet-gesture-handling.min.css',
-                compress: $compress,
-                excludeFromConcatenation: true
-            );
-            $this->pageRenderer->addJsFooterLibrary(
-                'leafletGestureHandlingJS',
-                $useCdn ? 'https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js' : self::JS_PATH . 'leaflet-gesture-handling.min.js',
-                compress: $compress,
-                excludeFromConcatenation: true
+                $library . 'JS',
+                $useCdn ? $cdnUrl : self::JS_PATH . $file,
+                compress: !$useCdn,
+                forceOnTop: $isLeaflet,
+                excludeFromConcatenation: true,
+                integrity: $useCdn ? $integrity : '',
+                crossorigin: $useCdn ? 'anonymous' : ''
             );
         }
 
