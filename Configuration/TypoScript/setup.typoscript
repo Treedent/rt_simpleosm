@@ -7,9 +7,6 @@ plugin.tx_rtsimpleosm_sosm {
         layoutRootPaths.0 = EXT:rt_simpleosm/Resources/Private/Layouts/
         layoutRootPaths.1 = {$plugin.tx_rtsimpleosm_sosm.view.layoutRootPath}
     }
-    persistence {
-        storagePid = {$plugin.tx_rtsimpleosm_sosm.persistence.storagePid}
-    }
     mvc {
         callDefaultActionIfActionCantBeResolved = 1
     }

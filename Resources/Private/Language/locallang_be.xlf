@@ -15,30 +15,6 @@
             <trans-unit id="simpleosm.extmng.useCdn">
                 <source>Use CDN : Leaflet Library and plugins (JavaScript and CSS) will be downloaded from popular Content Delivery Network (Faster).</source>
             </trans-unit>
-            <trans-unit id="simpleosm.backend.noHeaderFound">
-                <source>No header found</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.0">
-                <source>(Title default level)</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.1">
-                <source>(Title level 1)</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.2">
-                <source>(Title level 2)</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.3">
-                <source>(Title level 3)</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.4">
-                <source>(Title level 4)</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.5">
-                <source>(Title level 5)</source>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.100">
-                <source>(Hidden title)</source>
-            </trans-unit>
             <trans-unit id="simpleosm.message.selectAMapRecord">
                 <source>Please select a map record.</source>
             </trans-unit>

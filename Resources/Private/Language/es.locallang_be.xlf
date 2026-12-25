@@ -19,38 +19,6 @@
                 <source>Use CDN : Leaflet Library and plugins (JavaScript and CSS) will be downloaded from popular Content Delivery Network (Faster).</source>
                 <target>Usar CDN : La biblioteca Leaflet y los plugins (JavaScript y CSS) se descargarán de la popular red de entrega de contenidos (Más rápido).</target>
             </trans-unit>
-            <trans-unit id="simpleosm.backend.noHeaderFound">
-                <source>No header found</source>
-                <target>Ningún encabezado encontrado</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.0">
-                <source>(Title default level)</source>
-                <target>(Título por defecto nivel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.1">
-                <source>(Title level 1)</source>
-                <target>(Título de nivel 1)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.2">
-                <source>(Title level 2)</source>
-                <target>(Título de nivel 2)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.3">
-                <source>(Title level 3)</source>
-                <target>(Título de nivel 3)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.4">
-                <source>(Title level 4)</source>
-                <target>(Título de nivel 4)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.5">
-                <source>(Title level 5)</source>
-                <target>(Título de nivel 5)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.100">
-                <source>(Hidden title)</source>
-                <target>(Título oculto)</target>
-            </trans-unit>
             <trans-unit id="simpleosm.message.selectAMapRecord">
                 <source>Please select a map record.</source>
                 <target>Por favor, seleccione un registro del mapa.</target>

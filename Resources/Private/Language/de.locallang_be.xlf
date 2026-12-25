@@ -19,38 +19,6 @@
                 <source>Use CDN : Leaflet Library and plugins (JavaScript and CSS) will be downloaded from popular Content Delivery Network (Faster).</source>
                 <target>Use CDN : Leaflet Bibliothek und Plugins (JavaScript und CSS) werden aus dem Content Delivery Network heruntergeladen (schneller).</target>
             </trans-unit>
-            <trans-unit id="simpleosm.backend.noHeaderFound">
-                <source>No header found</source>
-                <target>Kein Header gefunden</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.0">
-                <source>(Title default level)</source>
-                <target>(Einstiegsleveltitel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.1">
-                <source>(Title level 1)</source>
-                <target>(Level1 Titel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.2">
-                <source>(Title level 2)</source>
-                <target>(Level2 Titel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.3">
-                <source>(Title level 3)</source>
-                <target>(Level3 Titel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.4">
-                <source>(Title level 4)</source>
-                <target>(Level4 Titel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.5">
-                <source>(Title level 5)</source>
-                <target>(Level 5 Titel)</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.backend.headerLayout.100">
-                <source>(Hidden title)</source>
-                <target>(Titel verbergen)</target>
-            </trans-unit>
             <trans-unit id="simpleosm.message.selectAMapRecord">
                 <source>Please select a map record.</source>
                 <target>Wählen Sie bitte einen Karten-Datensatz aus.</target>
