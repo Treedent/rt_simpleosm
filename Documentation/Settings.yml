@@ -10,7 +10,7 @@
 conf.py:
   copyright: 2021
   project: Simple OpenStreetMap
-  version: 4.1
+  version: 5.0
   release: 5.0.0
   intersphinx_mapping:
     t3tsref:

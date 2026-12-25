@@ -37,7 +37,7 @@ Some various options are available such as:
 
 With OpenStreetMap and leaflet map tiles providers included in this extension, you don't need any API key.
 
-This extension is provided with English, French, German, Italian and Spanish translations.
+This extension is provided with English, French, German, Dutch, Italian and Spanish translations.
 
 Thanks to Michael Lang for German translation.
 

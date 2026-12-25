@@ -39,9 +39,27 @@ ChangeLog
     - New option to keep the map from blocking page scrolling (Leaflet.GestureHandling 1.2.2).
     - Up to 500 map records can be selected in the plugin instead of 20.
 
+    - Security : the title and address of map records are displayed as text in the popups. HTML typed in these fields is no longer interpreted.
+    - Bug correction : pages with a map are updated when one of its records changes, wherever the record is stored.
+    - Coordinates are checked when a map record is saved, a comma is accepted as decimal separator. Markers without valid coordinates are left out.
+    - Markers are displayed in the order of the selection. Address records (tt_address) are displayed in the language of the page.
+    - The caption menu can be used with the keyboard.
+    - Files loaded from a Content Delivery Network are checked with an integrity hash.
+    - The maps work with the Content Security Policy of TYPO3, see the administrator manual.
+
+    - The page cache takes the start and end times of the displayed map records into account.
+    - Bug correction : a map displayed twice on a page with "Insert records" is no longer empty the second time.
+    - Bug correction : the start and end times of map records can be synchronized with their translations.
+    - Address records (tt_address) respect workspaces and access rights. Their table is no longer created if the extension is not installed.
+    - Screen readers announce the title of the markers. A map size without unit is in pixels.
+    - Address records (tt_address) are displayed with the name of the person, or the company, if their field "name" is empty.
+    - Popups have no empty lines. A marker without title is listed with its address in the caption menu.
+    - Removed the TypoScript constant persistence.storagePid, which had no effect.
+
     Update note from version 4.X :
 
         - Update extension,
+        - If tt_address is not installed yet but will be, first remove the incomplete table "tt_address" created by version 4.X, in Maintenance > Analyze Database Structure. TYPO3 cannot complete it.
         - Run "vendor/bin/typo3 extension:setup",
         - Flush TYPO3 and PHP cache.
 

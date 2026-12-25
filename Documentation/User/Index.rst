@@ -27,9 +27,9 @@ you will have to enter for one map
 
 .. tip::
 
-Click on "Get coordinates from the address" to fill in the latitude and the longitude. If several places match, choose the right one in the list below the button.
+   Click on "Get coordinates from the address" to fill in the latitude and the longitude. If several places match, choose the right one in the list below the button.
 
-You don't really need to create a Folder page for this. You can store this record in any standard page.
+   You don't really need to create a Folder page for this. You can store this record in any standard page.
 
 
 
@@ -77,6 +77,16 @@ you will have to configure the desired map by specifing:
    :alt: Select a map record
 
    OSM plugin: selecting an Osm record or a tt_address record.
+
+
+**Address records (tt_address)** can be selected if the extension tt_address is installed. The map uses these fields:
+
+    - The name. If it is empty: first name, middle name and last name, or the company,
+    - The address, ZIP code, city and country, for the popup with title and address,
+    - The latitude and longitude. An address without them is not displayed on the map,
+    - The marker icon, next to the coordinates.
+
+Type the coordinates of an address with a dot (46.1996). With a comma, tt_address stores a wrong value. Map records accept both.
 
 
 
