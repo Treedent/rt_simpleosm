@@ -125,7 +125,7 @@
 
 					<settings.MapWidth>
 							<exclude>0</exclude>
-							<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapWidth</label>d>
+							<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapWidth</label>
 							<config>
 								<type>input</type>
 								<size>10</size>

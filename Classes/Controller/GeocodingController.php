@@ -19,14 +19,14 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use SYRADEV\RtSimpleosm\Service\GeocodingService;
-use TYPO3\CMS\Backend\Attribute\Controller;
+use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Http\JsonResponse;
 
 /**
  * Backend AJAX endpoint of the "get coordinates" button
  */
-#[Controller]
+#[AsController]
 final class GeocodingController
 {
     public function __construct(

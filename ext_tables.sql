@@ -6,8 +6,7 @@ CREATE TABLE tx_rtsimpleosm_domain_model_osm (
 	address text,
 	latitude varchar(255) DEFAULT '' NOT NULL,
 	longitude varchar(255) DEFAULT '' NOT NULL,
-	markericon smallint(3) unsigned DEFAULT '0' NOT NULL,
-	mapmarkeruid varchar(9) DEFAULT '' NOT NULL
+	markericon smallint(3) unsigned DEFAULT '0' NOT NULL
 );
 
 #
