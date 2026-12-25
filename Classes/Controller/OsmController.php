@@ -50,6 +50,9 @@ class OsmController extends ActionController
             return $this->htmlResponse('');
         }
 
+        // The page is rendered again when a map record is changed, added or translated, wherever it is stored
+        $this->request->getAttribute('frontend.controller')?->addCacheTags([OsmRepository::MAP_TABLE, OsmRepository::TT_ADDRESS_TABLE]);
+
         // Markers without valid coordinates cannot be displayed
         $markers = array_values(array_filter(
             $this->osmRepository->findBySelection((string)($this->settings['MapRecord'] ?? '')),
