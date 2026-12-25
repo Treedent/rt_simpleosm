@@ -231,7 +231,7 @@ class OsmRepository extends Repository
             );
             $marker = GeneralUtility::makeInstance(Osm::class);
             $marker->setUid($uid);
-            $marker->setTitle((string)$row['name']);
+            $marker->setTitle($this->getAddressTitle($row));
             $marker->setLatitude((string)$row['latitude']);
             $marker->setLongitude((string)$row['longitude']);
             $marker->setMarkericon((int)$row['markericon']);
@@ -240,5 +240,21 @@ class OsmRepository extends Repository
         }
 
         return $markers;
+    }
+
+    /**
+     * tt_address 9 does not fill the field "name" any more: the parts of the name, or the company, replace it
+     *
+     * @param array<string, mixed> $row
+     */
+    private function getAddressTitle(array $row): string
+    {
+        $name = trim((string)$row['name']);
+        if ($name === '') {
+            $parts = array_map(static fn(string $field): string => trim((string)$row[$field]), ['first_name', 'middle_name', 'last_name']);
+            $name = implode(' ', array_filter($parts, static fn(string $part): bool => $part !== ''));
+        }
+
+        return $name !== '' ? $name : trim((string)$row['company']);
     }
 }
