@@ -63,6 +63,10 @@
 				<source>Close</source>
 				<target>Schließen</target>
 			</trans-unit>
+			<trans-unit id="map.label.map">
+				<source>Map</source>
+				<target>Karte</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

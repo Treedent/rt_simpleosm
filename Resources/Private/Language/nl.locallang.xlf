@@ -63,6 +63,10 @@
 				<source>Close</source>
 				<target>Sluiten</target>
 			</trans-unit>
+			<trans-unit id="map.label.map">
+				<source>Map</source>
+				<target>Kaart</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

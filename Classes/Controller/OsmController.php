@@ -187,6 +187,7 @@ class OsmController extends ActionController
         $markersData = array_map(fn(Osm $marker): array => [
             'latlng' => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()),
             'popup' => $this->getPopupContent($marker, $popupOptions),
+            'title' => $marker->getTitle(),
             'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
             'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon()),
         ], $markers);
@@ -199,7 +200,7 @@ class OsmController extends ActionController
             for (const marker of ' . $this->encode($markersData) . ') {
                 let LeafIcon = L.Icon.extend({ options: { shadowUrl: marker.shadow, iconSize: [25, 41], shadowSize: [60, 74], iconAnchor: [12, 41], shadowAnchor: [31, 51], popupAnchor: [0, -40] } });
                 let customMarker = new LeafIcon({iconUrl: marker.icon});
-                let mapMarker = new L.marker(marker.latlng, {icon: customMarker});
+                let mapMarker = new L.marker(marker.latlng, {icon: customMarker, alt: marker.title' . ($popupOptions > 1 ? '' : ', interactive: false, keyboard: false') . '});
                 ' . ($popupOptions > 1 ? 'mapMarker.bindPopup(marker.popup);' : '') . '
                 group_' . $cUid . '.addLayer(mapMarker);
                 ' . $mapMarkers . '.push(mapMarker);
@@ -237,7 +238,6 @@ class OsmController extends ActionController
                 document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '-"]\').forEach(function(captionLink, index) {
                     captionLink.addEventListener("click", function() {
                         ' . $showMarker . '
-                        this.blur();
                     });
                 });
             ';
