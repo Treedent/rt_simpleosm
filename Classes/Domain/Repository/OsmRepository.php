@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace SYRADEV\RtSimpleosm\Domain\Repository;
 
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
+use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\Repository;
@@ -43,72 +45,115 @@ use TYPO3\CMS\Extbase\Persistence\Repository;
  */
 class OsmRepository extends Repository
 {
-    private const TT_ADDRESS_TABLE = 'tt_address';
+    public const MAP_TABLE = 'tx_rtsimpleosm_domain_model_osm';
+    public const TT_ADDRESS_TABLE = 'tt_address';
 
     /**
-     * Finds the markers selected in the plugin, a list of "table_uid" values.
-     * Map records come first, then tt_address records. Missing or hidden records are left out.
+     * Finds the markers selected in the plugin, a list of "table_uid" values, in the order of the selection.
+     * Missing or hidden records are left out.
      *
      * @return list<Osm>
      */
     public function findBySelection(string $selection): array
     {
-        preg_match_all('/tx_rtsimpleosm_domain_model_osm_(\d+)/', $selection, $mapRecords);
-        $markers = [];
-        foreach ($mapRecords[1] as $uid) {
-            $marker = $this->findByUid((int)$uid);
-            if ($marker instanceof Osm) {
-                $markers[] = $marker;
-            }
+        preg_match_all('/(' . self::MAP_TABLE . '|' . self::TT_ADDRESS_TABLE . ')_(\d+)/', $selection, $records, PREG_SET_ORDER);
+        $uids = [self::MAP_TABLE => [], self::TT_ADDRESS_TABLE => []];
+        foreach ($records as [, $table, $uid]) {
+            $uids[$table][] = (int)$uid;
         }
 
-        if (ExtensionManagementUtility::isLoaded(self::TT_ADDRESS_TABLE)) {
-            preg_match_all('/tt_address_(\d+)/', $selection, $addressRecords);
-            $markers = array_merge($markers, $this->findByTtAddressUid($addressRecords[1]));
+        $found = [
+            self::MAP_TABLE => $this->findByUids($uids[self::MAP_TABLE]),
+            self::TT_ADDRESS_TABLE => ExtensionManagementUtility::isLoaded(self::TT_ADDRESS_TABLE)
+                ? $this->findByTtAddressUids($uids[self::TT_ADDRESS_TABLE])
+                : [],
+        ];
+
+        $markers = [];
+        foreach ($records as [, $table, $uid]) {
+            if (isset($found[$table][(int)$uid])) {
+                $markers[] = $found[$table][(int)$uid];
+            }
         }
 
         return $markers;
     }
 
     /**
-     * Finds tt_address records and converts them to markers
+     * Finds map records in one query, with the same language handling as findByUid()
      *
-     * @param array<int|string> $ttAddressUids
-     * @return list<Osm>
+     * @param list<int> $uids
+     * @return array<int, Osm> uid => marker
      */
-    public function findByTtAddressUid(array $ttAddressUids): array
+    private function findByUids(array $uids): array
     {
-        if ($ttAddressUids === []) {
+        if ($uids === []) {
+            return [];
+        }
+
+        $query = $this->createQuery();
+        $querySettings = $query->getQuerySettings();
+        $querySettings->setRespectStoragePage(false);
+        $querySettings->setRespectSysLanguage(false);
+        $languageAspect = $querySettings->getLanguageAspect();
+        if ($languageAspect->getOverlayType() === LanguageAspect::OVERLAYS_OFF) {
+            $querySettings->setLanguageAspect(new LanguageAspect(
+                $languageAspect->getId(),
+                $languageAspect->getContentId(),
+                LanguageAspect::OVERLAYS_ON_WITH_FLOATING,
+                $languageAspect->getFallbackChain()
+            ));
+        }
+
+        $markers = [];
+        foreach ($query->matching($query->in('uid', $uids))->execute() as $marker) {
+            $markers[(int)$marker->getUid()] = $marker;
+        }
+
+        return $markers;
+    }
+
+    /**
+     * Finds address records in the current language and converts them to markers
+     *
+     * @param list<int> $uids
+     * @return array<int, Osm> uid => marker
+     */
+    private function findByTtAddressUids(array $uids): array
+    {
+        if ($uids === []) {
             return [];
         }
 
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(self::TT_ADDRESS_TABLE);
         $rows = $queryBuilder
-            ->select('uid', 'name', 'latitude', 'longitude', 'address', 'zip', 'city', 'country', 'markericon')
+            // All fields: the language overlay needs those of the translation handling
+            ->select('*')
             ->from(self::TT_ADDRESS_TABLE)
-            ->where(
-                $queryBuilder->expr()->in(
-                    'uid',
-                    $queryBuilder->createNamedParameter(array_map('intval', $ttAddressUids), Connection::PARAM_INT_ARRAY)
-                )
-            )
+            ->where($queryBuilder->expr()->in('uid', $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY)))
             ->executeQuery()
             ->fetchAllAssociative();
 
+        $pageRepository = GeneralUtility::makeInstance(PageRepository::class);
         $markers = [];
         foreach ($rows as $row) {
+            $uid = (int)$row['uid'];
+            $row = $pageRepository->getLanguageOverlay(self::TT_ADDRESS_TABLE, $row);
+            if ($row === null) {
+                continue;
+            }
             $address = array_filter(
                 [(string)$row['address'], trim($row['zip'] . ' ' . $row['city']), (string)$row['country']],
                 static fn(string $line): bool => $line !== ''
             );
             $marker = GeneralUtility::makeInstance(Osm::class);
-            $marker->setUid((int)$row['uid']);
+            $marker->setUid($uid);
             $marker->setTitle((string)$row['name']);
             $marker->setLatitude((string)$row['latitude']);
             $marker->setLongitude((string)$row['longitude']);
             $marker->setMarkericon((int)$row['markericon']);
             $marker->setAddress(implode("\n", $address));
-            $markers[] = $marker;
+            $markers[$uid] = $marker;
         }
 
         return $markers;
