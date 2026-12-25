@@ -294,16 +294,16 @@ class OsmController extends ActionController
     }
 
     /**
-     * Returns marker popup content
+     * Returns marker popup content: Leaflet inserts it as HTML
      */
     private function getPopupContent(Osm $marker, int $popupOptions): string
     {
         if ($popupOptions < 2) {
             return '';
         }
-        $popupContent = $marker->getTitle();
+        $popupContent = htmlspecialchars($marker->getTitle());
         if ($popupOptions === 3) {
-            $popupContent .= '<br />' . nl2br($marker->getAddress());
+            $popupContent .= '<br />' . nl2br(htmlspecialchars($marker->getAddress()));
         }
 
         return trim(str_replace(["\n", "\r"], '', $popupContent));
