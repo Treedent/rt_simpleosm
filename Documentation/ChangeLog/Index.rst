@@ -18,6 +18,19 @@ ChangeLog
     - The TypoScript files are now named constants.typoscript and setup.typoscript. Adapt your own imports if you load them directly.
     - Bug correction : the "no valid map record" message is displayed when none of the selected records is available.
 
+    - Map styles whose tile server closed or now requires an API key were replaced. The style selected in existing plugins is kept:
+
+        - OpenStreetMap black and white : now OpenStreetMap displayed in greyscale,
+        - Stamen toner lite : ESRI World Topographic Map in greyscale,
+        - Stamen terrain : ESRI World Topographic Map,
+        - Stamen watercolor : same tiles, hosted by the Cooper Hewitt museum, with ESRI labels,
+        - CartoDB Positron : ESRI Light Gray Canvas,
+        - Hydda full : OpenStreetMap Swiss style,
+        - ESRI World Imagery : ESRI labels,
+        - OpenMapSurfer Roads : CyclOSM.
+
+    - New thumbnails in the map style selector, all centred on the Eiffel Tower.
+
     Update note from version 4.X :
 
         - Update extension,

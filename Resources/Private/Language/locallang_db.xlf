@@ -58,13 +58,13 @@
 				<source>OpenStreetMap hot</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.3">
-				<source>Stamen Design toner lite</source>
+				<source>ESRI World Topographic Map in greyscale</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.4">
-				<source>Stamen Design terrain</source>
+				<source>ESRI World Topographic Map</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.5">
-				<source>Stamen Design watercolor + Hydda roads and labels</source>
+				<source>Stamen Design watercolor + ESRI labels</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.6">
 				<source>MTB Map (Europe only)</source>
@@ -73,13 +73,13 @@
 				<source>ESRI World Street Map</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.8">
-				<source>CartoDB Positron</source>
+				<source>ESRI Light Gray Canvas</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.9">
-				<source>Hydda full Map</source>
+				<source>OpenStreetMap Swiss style</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.10">
-				<source>ESRI World Imagery + Stamen labels</source>
+				<source>ESRI World Imagery + ESRI labels</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.11">
 				<source>OpenStreetMap Germany</source>
@@ -91,7 +91,7 @@
 				<source>OpenTopoMap</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.14">
-				<source>OpenMapSurfer Roads</source>
+				<source>CyclOSM (roads and cycle routes)</source>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.zoom">
 				<source>Map zoom factor</source>

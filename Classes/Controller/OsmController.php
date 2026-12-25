@@ -19,6 +19,7 @@ use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
+use SYRADEV\RtSimpleosm\Utility\TileProviders;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
@@ -67,133 +68,7 @@ class OsmController extends ActionController
         // Uid of the current content element
         $cUid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
 
-        // Define map style
-        switch ((int)($this->settings['MapStyle'] ?? 0)) {
-            //  OpenStreetMap Mapnik
-            default:
-            case 0:
-                $tileLayer   = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // OpenStreetMap black and white
-            case 1:
-                $tileLayer   = 'https://tiles.wmflabs.org/bw-mapnik/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // OpenStreetMap hot
-            case 2:
-                $tileLayer   = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Tiles style by <a href="https://www.hotosm.org/" target="_blank">Humanitarian OpenStreetMap Team</a> hosted by <a href="https://openstreetmap.fr/" target="_blank">OpenStreetMap France</a>\'}';
-                $minZoom     = 1;
-                $maxZoom     = 18;
-                break;
-
-            // Stamen Design toner light
-            case 3:
-                $tileLayer   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/toner-lite/{z}/{x}/{y}{r}.png';
-                $attribution = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // Stamen Design terrain
-            case 4:
-                $tileLayer   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/terrain/{z}/{x}/{y}{r}.png';
-                $attribution = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 17;
-                break;
-
-            // Stamen Design watercolor + Hydda roads and labels
-            case 5:
-                $tileLayer    = 'https://stamen-tiles-{s}.a.ssl.fastly.net/watercolor/{z}/{x}/{y}.png';
-                $attribution  = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $tileLayer2   = 'https://{s}.tile.openstreetmap.se/hydda/roads_and_labels/{z}/{x}/{y}.png';
-                $attribution2 = '{ attribution: \'Tiles courtesy of <a href="http://openstreetmap.se/" target="_blank">OpenStreetMap Sweden</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom      = 1;
-                $maxZoom      = 16;
-                break;
-
-            // MTB Map (Europe only)
-            case 6:
-                $tileLayer   = 'http://tile.mtbmap.cz/mtbmap_tiles/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &amp; USGS\'}';
-                $minZoom     = 1;
-                $maxZoom     = 18;
-                break;
-
-            // ESRI World Street Map
-            case 7:
-                $tileLayer   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-                $attribution = '{ attribution: \'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // Carto DB Positron
-            case 8:
-                $tileLayer   = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // Hydda full
-            case 9:
-                $tileLayer   = 'https://{s}.tile.openstreetmap.se/hydda/full/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'Tiles courtesy of <a href="http://openstreetmap.se/" target="_blank">OpenStreetMap Sweden</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // ESRI world imagery + Stamen toner labels
-            case 10:
-                $tileLayer    = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-                $attribution  = '{ attribution: \'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community\'}';
-                $tileLayer2   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/toner-labels/{z}/{x}/{y}{r}.png';
-                $attribution2 = '{ attribution: \'Map labels by <a href="http://stamen.com">Stamen Design</a>\'}';
-                $minZoom      = 0;
-                $maxZoom      = 18;
-                break;
-
-            // OpenStreetMap Deutschland
-            case 11:
-                $tileLayer   = 'https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // OpenStreetMap France
-            case 12:
-                $tileLayer   = 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'&copy; Openstreetmap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-
-            // OpenTopoMap
-            case 13:
-                $tileLayer   = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)\'}';
-                $minZoom     = 0;
-                $maxZoom     = 17;
-                break;
-
-            // OpenMapSurfer Roads
-            case 14:
-                $tileLayer   = 'https://maps.heigit.org/openmapsurfer/tiles/roads/webmercator/{z}/{x}/{y}.png';
-                $attribution = '{ attribution: \'Imagery from <a href="http://giscience.uni-hd.de/">GIScience Research Group @ University of Heidelberg</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-                $minZoom     = 0;
-                $maxZoom     = 18;
-                break;
-        }
+        $tileProvider = TileProviders::get((int)($this->settings['MapStyle'] ?? 0));
 
         $this->addAssets($displayFullScreenButton, $displayMiniMap, $displayCaptionMenu);
         $this->pageRenderer->addCssInlineBlock(
@@ -206,21 +81,31 @@ class OsmController extends ActionController
             true
         );
 
+        $this->pageRenderer->addCssInlineBlock(
+            'rtSimpleosmGreyscale',
+            '.' . TileProviders::GREYSCALE_CLASS . ' { filter: grayscale(1); }',
+            true
+        );
+
         $map = 'window[\'map_' . $cUid . '\']';
         $mapMarkers = 'window[\'mapMarkers_' . $cUid . '\']';
 
-        // Define map and tile layer 1
+        // Define map and tile layers
         $mapConf = $this->encode([
             'zoomControl' => false,
-            'minZoom' => $minZoom,
-            'maxZoom' => $maxZoom,
+            'minZoom' => $tileProvider['minZoom'],
+            'maxZoom' => $tileProvider['maxZoom'],
             'animate' => true,
             'scrollWheelZoom' => $scrollWheelZoom,
         ]);
         $leafletScript = '
             ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $mapConf . ');
-            L.tileLayer(\'' . $tileLayer . '\', ' . $attribution . ').addTo(' . $map . ');
         ';
+        foreach ($tileProvider['layers'] as [$tileUrl, $tileOptions]) {
+            $leafletScript .= '
+                L.tileLayer(' . $this->encode($tileUrl) . ', ' . $this->encode((object)$tileOptions) . ').addTo(' . $map . ');
+            ';
+        }
 
         // Zoom control options
         if ($displayZoomButtons) {
@@ -231,13 +116,6 @@ class OsmController extends ActionController
             ]);
             $leafletScript .= '
                 L.control.zoom(' . $zoomOptions . ').addTo(' . $map . ');
-            ';
-        }
-
-        // Add tile layer 2
-        if (!empty($tileLayer2) && !empty($attribution2)) {
-            $leafletScript .= '
-                L.tileLayer(\'' . $tileLayer2 . '\', ' . $attribution2 . ').addTo(' . $map . ');
             ';
         }
 
@@ -263,8 +141,9 @@ class OsmController extends ActionController
         ';
 
         if ($displayMiniMap) {
+            [$tileUrl, $tileOptions] = $tileProvider['layers'][0];
             $leafletScript .= '
-                new L.Control.MiniMap(new L.TileLayer(\'' . $tileLayer . '\'), {toggleDisplay: true}).addTo(' . $map . ');
+                new L.Control.MiniMap(new L.TileLayer(' . $this->encode($tileUrl) . ', ' . $this->encode((object)$tileOptions) . '), {toggleDisplay: true}).addTo(' . $map . ');
             ';
         }
 
@@ -391,7 +270,7 @@ class OsmController extends ActionController
         return $value === '' ? $default : $value;
     }
 
-    private function encode(array $data): string
+    private function encode(mixed $data): string
     {
         return json_encode($data, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }

@@ -130,17 +130,17 @@ you will have to configure the desired map by specifing:
 
 .. figure:: ../Images/UserManual/fe_esri_imagery.png
    :width: 945px
-   :alt: OSM Plugin rendering with ESRI Imagery + Stamen labels provider
+   :alt: OSM Plugin rendering with ESRI Imagery + labels provider
 
-   OSM plugin: Frontend rendering with ESRI Imagery + Stamen labels provider.
+   OSM plugin: Frontend rendering with ESRI Imagery + labels provider.
 
 
 
 .. figure:: ../Images/UserManual/fe_terrain.png
    :width: 815px
-   :alt: OSM Plugin rendering with Stamen Design terrain provider
+   :alt: OSM Plugin rendering with terrain provider
 
-   OSM plugin: Frontend rendering with Stamen Design terrain provider.
+   OSM plugin: Frontend rendering with terrain provider.
 
 
 

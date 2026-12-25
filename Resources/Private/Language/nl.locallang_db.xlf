@@ -76,16 +76,16 @@
 				<target>OpenStreetMap hot</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.3">
-				<source>Stamen Design toner lite</source>
-				<target>Stamen Design toner lite</target>
+				<source>ESRI World Topographic Map in greyscale</source>
+				<target>ESRI topografische wereldkaart in grijstinten</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.4">
-				<source>Stamen Design terrain</source>
-				<target>Stamen Design terrein</target>
+				<source>ESRI World Topographic Map</source>
+				<target>ESRI topografische wereldkaart</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.5">
-				<source>Stamen Design watercolor + Hydda roads and labels</source>
-				<target>Stamen Design watercolor + Hydda wegen en labels</target>
+				<source>Stamen Design watercolor + ESRI labels</source>
+				<target>Stamen Design waterverf + ESRI labels</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.6">
 				<source>MTB Map (Europe only)</source>
@@ -96,16 +96,16 @@
 				<target>ESRI World Street Map</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.8">
-				<source>CartoDB Positron</source>
-				<target>CartoDB Positron</target>
+				<source>ESRI Light Gray Canvas</source>
+				<target>ESRI lichtgrijze kaart</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.9">
-				<source>Hydda full Map</source>
-				<target>Hydda volledige kaart</target>
+				<source>OpenStreetMap Swiss style</source>
+				<target>OpenStreetMap Zwitserse stijl</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.10">
-				<source>ESRI World Imagery + Stamen labels</source>
-				<target>ESRI World Imagery + Stamen labels</target>
+				<source>ESRI World Imagery + ESRI labels</source>
+				<target>ESRI World Imagery + ESRI labels</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.11">
 				<source>OpenStreetMap Germany</source>
@@ -120,8 +120,8 @@
 				<target>OpenTopoMap</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.14">
-				<source>OpenMapSurfer Roads</source>
-				<target>OpenMapSurfer Wegen</target>
+				<source>CyclOSM (roads and cycle routes)</source>
+				<target>CyclOSM (wegen en fietsroutes)</target>
 			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.zoom">
 				<source>Map zoom factor</source>
