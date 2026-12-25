@@ -18,6 +18,11 @@ services:
       - name: event.listener
         identifier: 'rt-simpleosm/page-cache-lifetime'
 
+  SYRADEV\RtSimpleosm\EventListener\TtAddressSchema:
+    tags:
+      - name: event.listener
+        identifier: 'rt-simpleosm/tt-address-schema'
+
   # Fetched with GeneralUtility::makeInstance() by the form element
   SYRADEV\RtSimpleosm\Service\GeocodingService:
     public: true

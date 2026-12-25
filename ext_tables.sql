@@ -8,10 +8,3 @@ CREATE TABLE tx_rtsimpleosm_domain_model_osm (
 	longitude varchar(255) DEFAULT '' NOT NULL,
 	markericon smallint(3) unsigned DEFAULT '0' NOT NULL
 );
-
-#
-# Table structure for table 'tt_address'
-#
-CREATE TABLE tt_address (
-	markericon smallint(3) unsigned DEFAULT '0' NOT NULL
-);
