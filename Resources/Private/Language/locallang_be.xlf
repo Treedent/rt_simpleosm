@@ -81,6 +81,12 @@
             <trans-unit id="simpleosm.extmng.geocodingServiceUrl">
                 <source>Geocoding service URL : Online service that finds the coordinates of an address. {address} is replaced by the address. The answer must be in the Photon (GeoJSON) or Nominatim (JSON) format. Leave empty to disable the button.</source>
             </trans-unit>
+			<trans-unit id="simpleosm.coordinates.invalid.title">
+				<source>Coordinate not saved</source>
+			</trans-unit>
+			<trans-unit id="simpleosm.coordinates.invalid.text">
+				<source>"%1$s" is not a valid coordinate. Enter decimal degrees between -%2$d and %2$d, for example 46.2044.</source>
+			</trans-unit>
         </body>
     </file>
 </xliff>

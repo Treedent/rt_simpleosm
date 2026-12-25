@@ -107,6 +107,14 @@
                 <source>Geocoding service URL : Online service that finds the coordinates of an address. {address} is replaced by the address. The answer must be in the Photon (GeoJSON) or Nominatim (JSON) format. Leave empty to disable the button.</source>
                 <target>URL du service de géocodage : Service en ligne qui trouve les coordonnées d'une adresse. {address} est remplacé par l'adresse. La réponse doit être au format Photon (GeoJSON) ou Nominatim (JSON). Laisser vide pour désactiver le bouton.</target>
             </trans-unit>
+			<trans-unit id="simpleosm.coordinates.invalid.title">
+				<source>Coordinate not saved</source>
+				<target>Coordonnée non enregistrée</target>
+			</trans-unit>
+			<trans-unit id="simpleosm.coordinates.invalid.text">
+				<source>"%1$s" is not a valid coordinate. Enter decimal degrees between -%2$d and %2$d, for example 46.2044.</source>
+				<target>« %1$s » n'est pas une coordonnée valide. Saisissez des degrés décimaux entre -%2$d et %2$d, par exemple 46.2044.</target>
+			</trans-unit>
         </body>
     </file>
 </xliff>

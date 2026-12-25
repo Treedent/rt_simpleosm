@@ -18,6 +18,7 @@ namespace SYRADEV\RtSimpleosm\Controller;
 use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
+use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use SYRADEV\RtSimpleosm\Utility\TileProviders;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
@@ -49,7 +50,11 @@ class OsmController extends ActionController
             return $this->htmlResponse('');
         }
 
-        $markers = $this->osmRepository->findBySelection((string)($this->settings['MapRecord'] ?? ''));
+        // Markers without valid coordinates cannot be displayed
+        $markers = array_values(array_filter(
+            $this->osmRepository->findBySelection((string)($this->settings['MapRecord'] ?? '')),
+            static fn(Osm $marker): bool => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()) !== null
+        ));
         if ($markers === []) {
             $this->pageRenderer->addCssFile(self::CSS_PATH . 'osmalert.css');
             $this->view->assign('noValidMapRecordSelected', true);
@@ -136,7 +141,7 @@ class OsmController extends ActionController
 
         // Add markers
         $markersData = array_map(fn(Osm $marker): array => [
-            'latlng' => [(float)$marker->getLatitude(), (float)$marker->getLongitude()],
+            'latlng' => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()),
             'popup' => $this->getPopupContent($marker, $popupOptions),
             'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
             'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon()),

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use SYRADEV\RtSimpleosm\Evaluation\LatitudeEvaluation;
+use SYRADEV\RtSimpleosm\Evaluation\LongitudeEvaluation;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 
 defined('TYPO3') or die();
@@ -132,7 +134,7 @@ return [
                 'type' => 'input',
                 'size' => 30,
                 'required' => true,
-                'eval' => 'trim',
+                'eval' => 'trim,' . LatitudeEvaluation::class,
             ],
         ],
         'longitude' => [
@@ -142,7 +144,7 @@ return [
                 'type' => 'input',
                 'size' => 30,
                 'required' => true,
-                'eval' => 'trim',
+                'eval' => 'trim,' . LongitudeEvaluation::class,
             ],
         ],
         'markericon' => [
