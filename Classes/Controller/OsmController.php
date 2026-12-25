@@ -18,6 +18,7 @@ namespace SYRADEV\RtSimpleosm\Controller;
 use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
+use SYRADEV\RtSimpleosm\Service\PageCacheLifetime;
 use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use SYRADEV\RtSimpleosm\Utility\TileProviders;
@@ -64,7 +65,8 @@ class OsmController extends ActionController
     public function __construct(
         protected readonly OsmRepository $osmRepository,
         protected readonly PageRenderer $pageRenderer,
-        protected readonly ExtensionConfiguration $extensionConfiguration
+        protected readonly ExtensionConfiguration $extensionConfiguration,
+        protected readonly PageCacheLifetime $pageCacheLifetime
     ) {}
 
     /**
@@ -80,9 +82,15 @@ class OsmController extends ActionController
         // The page is rendered again when a map record is changed, added or translated, wherever it is stored
         $this->request->getAttribute('frontend.controller')?->addCacheTags([OsmRepository::MAP_TABLE, OsmRepository::TT_ADDRESS_TABLE]);
 
+        $selection = (string)($this->settings['MapRecord'] ?? '');
+        $nextChange = $this->osmRepository->findNextVisibilityChange($selection, (int)$GLOBALS['SIM_ACCESS_TIME']);
+        if ($nextChange !== null) {
+            $this->pageCacheLifetime->limitTo($nextChange);
+        }
+
         // Markers without valid coordinates cannot be displayed
         $markers = array_values(array_filter(
-            $this->osmRepository->findBySelection((string)($this->settings['MapRecord'] ?? '')),
+            $this->osmRepository->findBySelection($selection),
             static fn(Osm $marker): bool => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()) !== null
         ));
         if ($markers === []) {

@@ -10,7 +10,9 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\EndTimeRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
+use TYPO3\CMS\Core\Database\Query\Restriction\StartTimeRestriction;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Http\ApplicationType;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
@@ -61,27 +63,83 @@ class OsmRepository extends Repository
      */
     public function findBySelection(string $selection): array
     {
-        preg_match_all('/(' . self::MAP_TABLE . '|' . self::TT_ADDRESS_TABLE . ')_(\d+)/', $selection, $records, PREG_SET_ORDER);
-        $uids = [self::MAP_TABLE => [], self::TT_ADDRESS_TABLE => []];
-        foreach ($records as [, $table, $uid]) {
-            $uids[$table][] = (int)$uid;
-        }
-
+        $records = $this->parseSelection($selection);
         $found = [
-            self::MAP_TABLE => $this->findByUids($uids[self::MAP_TABLE]),
-            self::TT_ADDRESS_TABLE => ExtensionManagementUtility::isLoaded(self::TT_ADDRESS_TABLE)
-                ? $this->findByTtAddressUids($uids[self::TT_ADDRESS_TABLE])
-                : [],
+            self::MAP_TABLE => $this->findByUids($this->getUids($records, self::MAP_TABLE)),
+            self::TT_ADDRESS_TABLE => $this->findByTtAddressUids($this->getUids($records, self::TT_ADDRESS_TABLE)),
         ];
 
         $markers = [];
-        foreach ($records as [, $table, $uid]) {
-            if (isset($found[$table][(int)$uid])) {
-                $markers[] = $found[$table][(int)$uid];
+        foreach ($records as [$table, $uid]) {
+            if (isset($found[$table][$uid])) {
+                $markers[] = $found[$table][$uid];
             }
         }
 
         return $markers;
+    }
+
+    /**
+     * Next time one of the selected records, or one of their translations, appears or disappears
+     * because of its start or end time
+     */
+    public function findNextVisibilityChange(string $selection, int $now): ?int
+    {
+        $records = $this->parseSelection($selection);
+        $changes = [];
+        foreach ([self::MAP_TABLE, self::TT_ADDRESS_TABLE] as $table) {
+            $uids = $this->getUids($records, $table);
+            $ctrl = $GLOBALS['TCA'][$table]['ctrl'] ?? [];
+            foreach (['starttime', 'endtime'] as $name) {
+                $field = $ctrl['enablecolumns'][$name] ?? '';
+                if ($uids === [] || $field === '') {
+                    continue;
+                }
+                $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
+                $queryBuilder->getRestrictions()
+                    ->removeByType(StartTimeRestriction::class)
+                    ->removeByType(EndTimeRestriction::class);
+                $uidList = $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY);
+                $isSelected = [$queryBuilder->expr()->in('uid', $uidList)];
+                if (!empty($ctrl['transOrigPointerField'])) {
+                    $isSelected[] = $queryBuilder->expr()->in($ctrl['transOrigPointerField'], $uidList);
+                }
+                $changes[] = (int)$queryBuilder
+                    ->selectLiteral($queryBuilder->expr()->min($field))
+                    ->from($table)
+                    ->where(
+                        $queryBuilder->expr()->or(...$isSelected),
+                        $queryBuilder->expr()->gt($field, $queryBuilder->createNamedParameter($now, Connection::PARAM_INT))
+                    )
+                    ->executeQuery()
+                    ->fetchOne();
+            }
+        }
+        $changes = array_filter($changes);
+
+        return $changes === [] ? null : min($changes);
+    }
+
+    /**
+     * @return list<array{0: string, 1: int}> table and uid
+     */
+    private function parseSelection(string $selection): array
+    {
+        preg_match_all('/(' . self::MAP_TABLE . '|' . self::TT_ADDRESS_TABLE . ')_(\d+)/', $selection, $matches, PREG_SET_ORDER);
+        $records = array_map(static fn(array $match): array => [$match[1], (int)$match[2]], $matches);
+
+        return ExtensionManagementUtility::isLoaded(self::TT_ADDRESS_TABLE)
+            ? $records
+            : array_values(array_filter($records, static fn(array $record): bool => $record[0] !== self::TT_ADDRESS_TABLE));
+    }
+
+    /**
+     * @param list<array{0: string, 1: int}> $records
+     * @return list<int>
+     */
+    private function getUids(array $records, string $table): array
+    {
+        return array_column(array_filter($records, static fn(array $record): bool => $record[0] === $table), 1);
     }
 
     /**

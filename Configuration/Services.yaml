@@ -13,6 +13,11 @@ services:
       - name: event.listener
         identifier: 'rt-simpleosm/plugin-preview'
 
+  SYRADEV\RtSimpleosm\EventListener\PageCacheLifetimeLimiter:
+    tags:
+      - name: event.listener
+        identifier: 'rt-simpleosm/page-cache-lifetime'
+
   # Fetched with GeneralUtility::makeInstance() by the form element
   SYRADEV\RtSimpleosm\Service\GeocodingService:
     public: true
