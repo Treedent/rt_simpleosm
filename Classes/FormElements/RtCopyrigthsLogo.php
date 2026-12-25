@@ -1,8 +1,9 @@
 <?php
-declare(strict_types = 1);
+
+declare(strict_types=1);
+
 namespace SYRADEV\RtSimpleosm\FormElements;
 
-use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
 /***
  *
  * This file is part of the "Simple OpenStreetMap" Extension for TYPO3 CMS.
@@ -13,20 +14,29 @@ use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
  *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
-class RtCopyrigthsLogo extends AbstractFormElement {
 
+use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Utility\PathUtility;
 
-	public function render() {
-		$formField = '<div class="callout callout-warning">';
-		$formField .= '<div class="media"><div class="media-left"><img src="/typo3conf/ext/rt_simpleosm/Resources/Public/syradev.png" alt="SYRADEV"></div>';
-		$formField .= '<div class="media-body"><h4 class="callout-title">';
-		$formField .= \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate( 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:about.SYRADEV.title', 'rt_simpleosm' );
-		$formField .= '</h4><div class="callout-body">';
-		$formField .= \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate( 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:about.SYRADEV.text', 'rt_simpleosm' );
-		$formField .= '</div></div></div></div>';
+class RtCopyrigthsLogo extends AbstractFormElement
+{
+    private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:';
+
+    public function render(): array
+    {
+        $languageService = $this->getLanguageService();
+        $logo = PathUtility::getAbsoluteWebPath(
+            GeneralUtility::getFileAbsFileName('EXT:rt_simpleosm/Resources/Public/syradev.png')
+        );
 
         $result = $this->initializeResultArray();
-        $result['html'] = $formField;
+        $result['html'] = '<div class="callout callout-warning">'
+            . '<img src="' . htmlspecialchars($logo) . '" alt="SYRADEV">'
+            . '<div class="callout-title">' . htmlspecialchars($languageService->sL(self::LABELS . 'about.SYRADEV.title')) . '</div>'
+            . '<div class="callout-body">' . htmlspecialchars($languageService->sL(self::LABELS . 'about.SYRADEV.text')) . '</div>'
+            . '</div>';
+
         return $result;
-	}
+    }
 }

@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SYRADEV\RtSimpleosm\EventListener;
+
+/***
+ *
+ * This file is part of the "Simple OpenStreetMap" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *
+ ***/
+
+use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
+use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
+use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Localization\LanguageService;
+use TYPO3\CMS\Core\Service\FlexFormService;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Utility\PathUtility;
+use TYPO3\CMS\Fluid\View\StandaloneView;
+
+/**
+ * Renders the preview of the plugin in the page module
+ */
+final class PluginPreviewRenderer
+{
+    private const TEMPLATE = 'EXT:rt_simpleosm/Resources/Private/Templates/Backend/Rtsimpleosm-Plugin-BackendTemplate.html';
+    private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.';
+
+    public function __construct(
+        private readonly OsmRepository $osmRepository,
+        private readonly FlexFormService $flexFormService,
+        private readonly ExtensionConfiguration $extensionConfiguration
+    ) {}
+
+    public function __invoke(PageContentPreviewRenderingEvent $event): void
+    {
+        $record = $event->getRecord();
+        if ($event->getTable() !== 'tt_content'
+            || ($record['CType'] ?? '') !== 'list'
+            || ($record['list_type'] ?? '') !== 'rtsimpleosm_sosm'
+        ) {
+            return;
+        }
+
+        $flexForm = (string)($record['pi_flexform'] ?? '');
+        $settings = $flexForm === '' ? [] : ($this->flexFormService->convertFlexFormContentToArray($flexForm)['settings'] ?? []);
+        $selection = (string)($settings['MapRecord'] ?? '');
+
+        $markers = [];
+        foreach ($this->osmRepository->findBySelection($selection) as $marker) {
+            $markers[] = [
+                'record' => $marker,
+                'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
+            ];
+        }
+
+        $view = GeneralUtility::makeInstance(StandaloneView::class);
+        $view->setTemplatePathAndFilename(GeneralUtility::getFileAbsFileName(self::TEMPLATE));
+        $view->assignMultiple([
+            'backgroundStyle' => $this->getBackgroundStyle(),
+            'hasSelection' => $selection !== '',
+            'markers' => $markers,
+            'mapStyle' => (int)($settings['MapStyle'] ?? 0),
+            'styling' => $this->getRows($settings, ['MapWidth', 'MapHeight', 'BorderRadiusMap']),
+            'options' => $this->getOptions($settings),
+        ]);
+
+        $event->setPreviewContent($view->render());
+    }
+
+    /**
+     * @return array<string, string> label => value
+     */
+    private function getOptions(array $settings): array
+    {
+        $languageService = $this->getLanguageService();
+        $options = $this->getRows($settings, ['Zoom']);
+        $options[$languageService->sL(self::LABELS . 'popupOptions')]
+            = $languageService->sL(self::LABELS . 'popupOptions.' . (int)($settings['PopupOptions'] ?? 0));
+
+        foreach (['ScrollWheelZoom', 'DisplayZoomButtons', 'DisplayFullScreenButton', 'DisplayMiniMap', 'DisplayCaptionMenu'] as $name) {
+            if (!empty($settings[$name])) {
+                $options[$languageService->sL(self::LABELS . lcfirst($name))]
+                    = $languageService->sL('LLL:EXT:core/Resources/Private/Language/locallang_common.xlf:yes');
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * @param list<string> $names
+     * @return array<string, string> label => value
+     */
+    private function getRows(array $settings, array $names): array
+    {
+        $rows = [];
+        foreach ($names as $name) {
+            if (!empty($settings[$name])) {
+                $rows[$this->getLanguageService()->sL(self::LABELS . lcfirst($name))] = (string)$settings[$name];
+            }
+        }
+
+        return $rows;
+    }
+
+    private function getBackgroundStyle(): string
+    {
+        $configuration = $this->extensionConfiguration->get('rt_simpleosm');
+        if (!empty($configuration['backendPluginInterfaceBackground'])) {
+            return 'background-color: ' . ($configuration['backendPluginInterfaceBackgroundColor'] ?? '');
+        }
+
+        $image = (string)($configuration['backendPluginInterfaceBackgroundImage'] ?? '');
+        // Default value stored by versions before 5.0, not reachable any more in Composer mode
+        $image = (string)preg_replace('#^/?typo3conf/ext/rt_simpleosm/#', 'EXT:rt_simpleosm/', $image);
+        if (PathUtility::isExtensionPath($image)) {
+            $image = PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($image));
+        }
+
+        return $image === '' ? '' : 'background: url(\'' . $image . '\')';
+    }
+
+    private function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
+    }
+}

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SYRADEV\RtSimpleosm\Controller;
 
 /***
@@ -13,505 +15,389 @@ namespace SYRADEV\RtSimpleosm\Controller;
  *
  ***/
 
+use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
-use TYPO3\CMS\Core\Utility\PathUtility;
-use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Page\PageRenderer;
-use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
+use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Page\PageRenderer;
+use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 /**
  * OsmController
  */
-class OsmController extends ActionController {
+class OsmController extends ActionController
+{
+    private const CSS_PATH = 'EXT:rt_simpleosm/Resources/Public/Css/';
+    private const JS_PATH = 'EXT:rt_simpleosm/Resources/Public/JavaScript/';
 
-	/**
-	 * Expose the pageRenderer
-	 *
-	 * @var $pageRenderer
-	 */
-	protected $pageRenderer;
+    public function __construct(
+        protected readonly OsmRepository $osmRepository,
+        protected readonly PageRenderer $pageRenderer,
+        protected readonly ExtensionConfiguration $extensionConfiguration
+    ) {}
 
-	/**
-	 * osmRepository
-	 * @var OsmRepository $osmRepository
-	 */
-	protected $osmRepository;
+    /**
+     * action displayMap
+     */
+    public function displayMapAction(): ResponseInterface
+    {
+        // Skip rendering of the map if settings are not provided
+        if (empty($this->settings)) {
+            return $this->htmlResponse('');
+        }
 
-	/**
-	 * Osm Repository injector
-	 *
-	 * @param OsmRepository $osmRepository
-	 */
-	public function injectOsmRepository( OsmRepository $osmRepository ) {
-		$this->osmRepository = $osmRepository;
-	}
+        $markers = $this->osmRepository->findBySelection((string)($this->settings['MapRecord'] ?? ''));
+        if ($markers === []) {
+            $this->pageRenderer->addCssFile(self::CSS_PATH . 'osmalert.css');
+            $this->view->assign('noValidMapRecordSelected', true);
 
-	/**
-	 * action displayMap
-	 *
-	 * @return void
-	 */
-	public function displayMapAction() {
-		
-		// Skip rendering of the map if settings are not provided
-		if (empty($this->settings)) {
-			return;
-		}
+            return $this->htmlResponse();
+        }
 
-		//Get Flexform data
-		$mapWidth                = $this->settings['MapWidth'];
-		$mapHeight               = $this->settings['MapHeight'];
-		$displayZoomButtons      = $this->settings['DisplayZoomButtons'];
-		$displayFullScreenButton = $this->settings['DisplayFullScreenButton'];
-		$displayMiniMap          = $this->settings['DisplayMiniMap'];
-		$displayCaptionMenu      = $this->settings['DisplayCaptionMenu'];
-		$zoom                    = $this->settings['Zoom'];
-		$scrollWheelZoom         = $this->settings['ScrollWheelZoom'];
-		$borderRadiusMap         = $this->settings['BorderRadiusMap'];
-		$mapStyle                = $this->settings['MapStyle'];
-		$popupOptions            = (int) $this->settings['PopupOptions'];
+        $displayZoomButtons = !empty($this->settings['DisplayZoomButtons']);
+        $displayFullScreenButton = !empty($this->settings['DisplayFullScreenButton']);
+        $displayMiniMap = !empty($this->settings['DisplayMiniMap']);
+        $displayCaptionMenu = !empty($this->settings['DisplayCaptionMenu']);
+        $scrollWheelZoom = !empty($this->settings['ScrollWheelZoom']);
+        $zoom = (int)($this->settings['Zoom'] ?? 16);
+        $popupOptions = (int)($this->settings['PopupOptions'] ?? 0);
 
-		// Get current event plugin uid
-		$cObj = $this->configurationManager->getContentObject();
-		$cUid = $cObj->data['uid'];
+        // Uid of the current content element
+        $cUid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
 
-		// Initiate the page renderer
-		$this->pageRenderer = GeneralUtility::makeInstance( PageRenderer::class );
+        // Define map style
+        switch ((int)($this->settings['MapStyle'] ?? 0)) {
+            //  OpenStreetMap Mapnik
+            default:
+            case 0:
+                $tileLayer   = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-		// Get Osm records IDs
-		preg_match_all( '/tx_rtsimpleosm_domain_model_osm_(\d+),?/', $this->settings['MapRecord'], $mapRecords );
+            // OpenStreetMap black and white
+            case 1:
+                $tileLayer   = 'https://tiles.wmflabs.org/bw-mapnik/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-		// Get all OSM Objects with those IDs
-		$markersOsm = array_map( array( $this->osmRepository, "findByUid" ), $mapRecords[1] );
+            // OpenStreetMap hot
+            case 2:
+                $tileLayer   = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Tiles style by <a href="https://www.hotosm.org/" target="_blank">Humanitarian OpenStreetMap Team</a> hosted by <a href="https://openstreetmap.fr/" target="_blank">OpenStreetMap France</a>\'}';
+                $minZoom     = 1;
+                $maxZoom     = 18;
+                break;
 
-		$markersTtAddress = [];
-		if(isset($GLOBALS['TYPO3_LOADED_EXT']['tt_address'])) {
-			// Get tt_address records IDs
-			preg_match_all( '/tt_address_(\d+),?/', $this->settings['MapRecord'], $ttAddressRecords );
-			// Get all tt_address Objects with those IDs and convert them to Osm objects
-			$markersTtAddress = $this->osmRepository->findByTtAddressUid($ttAddressRecords[1]);
-		}
+            // Stamen Design toner light
+            case 3:
+                $tileLayer   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/toner-lite/{z}/{x}/{y}{r}.png';
+                $attribution = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-		// Remove empty markers (in case findByUid returns null)
-		$markers = array_filter( array_merge($markersOsm, $markersTtAddress) );
+            // Stamen Design terrain
+            case 4:
+                $tileLayer   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/terrain/{z}/{x}/{y}{r}.png';
+                $attribution = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 17;
+                break;
 
-		if(is_array($markers)) {
+            // Stamen Design watercolor + Hydda roads and labels
+            case 5:
+                $tileLayer    = 'https://stamen-tiles-{s}.a.ssl.fastly.net/watercolor/{z}/{x}/{y}.png';
+                $attribution  = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $tileLayer2   = 'https://{s}.tile.openstreetmap.se/hydda/roads_and_labels/{z}/{x}/{y}.png';
+                $attribution2 = '{ attribution: \'Tiles courtesy of <a href="http://openstreetmap.se/" target="_blank">OpenStreetMap Sweden</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom      = 1;
+                $maxZoom      = 16;
+                break;
 
-			if ( $displayCaptionMenu === '1' ) {
-				$markers = $this->osmRepository->setMapMarkersUids( $markers, $cUid );
-			}
+            // MTB Map (Europe only)
+            case 6:
+                $tileLayer   = 'http://tile.mtbmap.cz/mtbmap_tiles/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &amp; USGS\'}';
+                $minZoom     = 1;
+                $maxZoom     = 18;
+                break;
 
-			// Define Map Style
-			switch ( $mapStyle ) {
-				//  OpenStreetMap Mapnik
-				default:
-				case 0:
-					$tileLayer   = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+            // ESRI World Street Map
+            case 7:
+                $tileLayer   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+                $attribution = '{ attribution: \'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-				// OpenStreetMap black and white
-				case 1:
-					$tileLayer   = 'https://tiles.wmflabs.org/bw-mapnik/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+            // Carto DB Positron
+            case 8:
+                $tileLayer   = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-				// OpenStreetMap hot
-				case 2:
-					$tileLayer   = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Tiles style by <a href="https://www.hotosm.org/" target="_blank">Humanitarian OpenStreetMap Team</a> hosted by <a href="https://openstreetmap.fr/" target="_blank">OpenStreetMap France</a>\'}';
-					$minZoom     = 1;
-					$maxZoom     = 18;
-					break;
+            // Hydda full
+            case 9:
+                $tileLayer   = 'https://{s}.tile.openstreetmap.se/hydda/full/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'Tiles courtesy of <a href="http://openstreetmap.se/" target="_blank">OpenStreetMap Sweden</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-				// Stamen Design toner light
-				case 3:
-					$tileLayer   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/toner-lite/{z}/{x}/{y}{r}.png';
-					$attribution = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+            // ESRI world imagery + Stamen toner labels
+            case 10:
+                $tileLayer    = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+                $attribution  = '{ attribution: \'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community\'}';
+                $tileLayer2   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/toner-labels/{z}/{x}/{y}{r}.png';
+                $attribution2 = '{ attribution: \'Map labels by <a href="http://stamen.com">Stamen Design</a>\'}';
+                $minZoom      = 0;
+                $maxZoom      = 18;
+                break;
 
-				// Stamen Design terrain
-				case 4:
-					$tileLayer   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/terrain/{z}/{x}/{y}{r}.png';
-					$attribution = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 17;
-					break;
+            // OpenStreetMap Deutschland
+            case 11:
+                $tileLayer   = 'https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-				// Stamen Design watercolor + Hydda roads and labels
-				case 5:
-					$tileLayer    = 'https://stamen-tiles-{s}.a.ssl.fastly.net/watercolor/{z}/{x}/{y}.png';
-					$attribution  = '{ attribution: \'Map tiles by <a href="http://stamen.com">Stamen Design</a>, <a href="http://creativecommons.org/licenses/by/3.0">CC BY 3.0</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$tileLayer2   = 'https://{s}.tile.openstreetmap.se/hydda/roads_and_labels/{z}/{x}/{y}.png';
-					$attribution2 = '{ attribution: \'Tiles courtesy of <a href="http://openstreetmap.se/" target="_blank">OpenStreetMap Sweden</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom      = 1;
-					$maxZoom      = 16;
-					break;
+            // OpenStreetMap France
+            case 12:
+                $tileLayer   = 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'&copy; Openstreetmap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
 
-				// MTB Map (Europe only)
-				case 6:
-					$tileLayer   = 'http://tile.mtbmap.cz/mtbmap_tiles/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &amp; USGS\'}';
-					$minZoom     = 1;
-					$maxZoom     = 18;
-					break;
+            // OpenTopoMap
+            case 13:
+                $tileLayer   = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)\'}';
+                $minZoom     = 0;
+                $maxZoom     = 17;
+                break;
 
-				// ESRI World Street Map
-				case 7:
-					$tileLayer   = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-					$attribution = '{ attribution: \'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ, USGS, Intermap, iPC, NRCAN, Esri Japan, METI, Esri China (Hong Kong), Esri (Thailand), TomTom, 2012\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+            // OpenMapSurfer Roads
+            case 14:
+                $tileLayer   = 'https://maps.heigit.org/openmapsurfer/tiles/roads/webmercator/{z}/{x}/{y}.png';
+                $attribution = '{ attribution: \'Imagery from <a href="http://giscience.uni-hd.de/">GIScience Research Group @ University of Heidelberg</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
+                $minZoom     = 0;
+                $maxZoom     = 18;
+                break;
+        }
 
-				// Carto DB Positron
-				case 8:
-					$tileLayer   = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-					$attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+        $this->addAssets($displayFullScreenButton, $displayMiniMap, $displayCaptionMenu);
+        $this->pageRenderer->addCssInlineBlock(
+            'mapCss_' . $cUid,
+            '#map_' . $cUid . ' {'
+            . ' width: ' . $this->sanitizeCssValue('MapWidth', '100%') . ';'
+            . ' height: ' . $this->sanitizeCssValue('MapHeight', '400px') . ';'
+            . ' border-radius: ' . $this->sanitizeCssValue('BorderRadiusMap', '0') . ';'
+            . ' }',
+            true
+        );
 
-				// Hydda full
-				case 9:
-					$tileLayer   = 'https://{s}.tile.openstreetmap.se/hydda/full/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'Tiles courtesy of <a href="http://openstreetmap.se/" target="_blank">OpenStreetMap Sweden</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+        $map = 'window[\'map_' . $cUid . '\']';
+        $mapMarkers = 'window[\'mapMarkers_' . $cUid . '\']';
 
-				// ESRI world imagery + Stamen toner labels
-				case 10:
-					$tileLayer    = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-					$attribution  = '{ attribution: \'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community\'}';
-					$tileLayer2   = 'https://stamen-tiles-{s}.a.ssl.fastly.net/toner-labels/{z}/{x}/{y}{r}.png';
-					$attribution2 = '{ attribution: \'Map labels by <a href="http://stamen.com">Stamen Design</a>\'}';
-					$minZoom      = 0;
-					$maxZoom      = 18;
-					break;
+        // Define map and tile layer 1
+        $mapConf = $this->encode([
+            'zoomControl' => false,
+            'minZoom' => $minZoom,
+            'maxZoom' => $maxZoom,
+            'animate' => true,
+            'scrollWheelZoom' => $scrollWheelZoom,
+        ]);
+        $leafletScript = '
+            ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $mapConf . ');
+            L.tileLayer(\'' . $tileLayer . '\', ' . $attribution . ').addTo(' . $map . ');
+        ';
 
-				// OpenStreetMap Deutschland
-				case 11:
-					$tileLayer   = 'https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+        // Zoom control options
+        if ($displayZoomButtons) {
+            $zoomOptions = $this->encode([
+                'zoomInTitle' => $this->translate('map.label.zoomIn'),
+                'zoomOutTitle' => $this->translate('map.label.zoomOut'),
+                'position' => 'topleft',
+            ]);
+            $leafletScript .= '
+                L.control.zoom(' . $zoomOptions . ').addTo(' . $map . ');
+            ';
+        }
 
-				// OpenStreetMap France
-				case 12:
-					$tileLayer   = 'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'&copy; Openstreetmap France | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
+        // Add tile layer 2
+        if (!empty($tileLayer2) && !empty($attribution2)) {
+            $leafletScript .= '
+                L.tileLayer(\'' . $tileLayer2 . '\', ' . $attribution2 . ').addTo(' . $map . ');
+            ';
+        }
 
-				// OpenTopoMap
-				case 13:
-					$tileLayer   = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)\'}';
-					$minZoom     = 0;
-					$maxZoom     = 17;
-					break;
+        // Add markers
+        $markersData = array_map(fn(Osm $marker): array => [
+            'latlng' => [(float)$marker->getLatitude(), (float)$marker->getLongitude()],
+            'popup' => $this->getPopupContent($marker, $popupOptions),
+            'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
+            'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon()),
+        ], $markers);
+        $leafletScript .= '
+            let group_' . $cUid . ' = new L.featureGroup([]);
+            ' . $mapMarkers . ' = [];
+            for (const marker of ' . $this->encode($markersData) . ') {
+                let LeafIcon = L.Icon.extend({ options: { shadowUrl: marker.shadow, iconSize: [25, 41], shadowSize: [60, 74], iconAnchor: [12, 41], shadowAnchor: [31, 51], popupAnchor: [0, -40] } });
+                let customMarker = new LeafIcon({iconUrl: marker.icon});
+                let mapMarker = new L.marker(marker.latlng, {icon: customMarker});
+                ' . ($popupOptions > 1 ? 'mapMarker.bindPopup(marker.popup);' : '') . '
+                group_' . $cUid . '.addLayer(mapMarker);
+                ' . $mapMarkers . '.push(mapMarker);
+            }
+            ' . $map . '.fitBounds(group_' . $cUid . '.getBounds(), {padding: [25,25], maxZoom: ' . $zoom . '})' . ($popupOptions > 0 ? '.addLayer(group_' . $cUid . ')' : '') . ';
+        ';
 
-				// OpenMapSurfer Roads
-				case 14:
-					$tileLayer   = 'https://maps.heigit.org/openmapsurfer/tiles/roads/webmercator/{z}/{x}/{y}.png';
-					$attribution = '{ attribution: \'Imagery from <a href="http://giscience.uni-hd.de/">GIScience Research Group @ University of Heidelberg</a> &mdash; Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors\'}';
-					$minZoom     = 0;
-					$maxZoom     = 18;
-					break;
-			}
+        if ($displayMiniMap) {
+            $leafletScript .= '
+                new L.Control.MiniMap(new L.TileLayer(\'' . $tileLayer . '\'), {toggleDisplay: true}).addTo(' . $map . ');
+            ';
+        }
 
-			$mapConf = '{
-	            zoomControl: false,   
-	            minZoom: ' . $minZoom . ',
-	            maxZoom: ' . $maxZoom . ',
-	            animate: true,
-	            scrollWheelZoom: ' . $scrollWheelZoom . '
-	         }
-			';
+        // Add full screen button
+        if ($displayFullScreenButton) {
+            $fullscreenOptions = $this->encode([
+                'title' => [
+                    'false' => $this->translate('map.label.viewFullscreen'),
+                    'true' => $this->translate('map.label.exitFullscreen'),
+                ],
+            ]);
+            $leafletScript .= '
+                ' . $map . '.addControl(new L.Control.Fullscreen(' . $fullscreenOptions . '));
+            ';
+        }
 
-			// Get extension configuration
-			$extConf = '';
-			if ( version_compare( TYPO3_version, '9.0', '<' ) ) {
-				$extConf = unserialize( $GLOBALS['TYPO3_CONF_VARS']['EXT']['extConf']['rt_simpleosm'] );
-			} elseif ( version_compare( TYPO3_version, '9.0', '>=' ) ) {
-				$extConf = GeneralUtility::makeInstance( \TYPO3\CMS\Core\Configuration\ExtensionConfiguration::class )->get( 'rt_simpleosm' );
-			}
+        // Add external caption menu
+        if ($displayCaptionMenu) {
+            $leafletScript .= '
+                document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '-"]\').forEach(function(captionLink, index) {
+                    captionLink.addEventListener("click", function() {
+                        ' . $mapMarkers . '[index].openPopup();
+                        ' . $map . '.setView(' . $mapMarkers . '[index].getLatLng());
+                        this.blur();
+                    });
+                });
+            ';
+            $this->view->assignMultiple([
+                'displayCaptionMenu' => '1',
+                'popupOptions' => $popupOptions,
+                'markersMenuItems' => array_map(static fn(Osm $marker): array => [
+                    'muid' => $marker->getMapmarkeruid(),
+                    'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
+                    'title' => $marker->getTitle(),
+                ], $this->osmRepository->setMapMarkersUids($markers, $cUid)),
+            ]);
+        }
 
-			// Inject leaflet CSS
-			if ( $extConf['useCdn'] === '1' ) {
-				$this->pageRenderer->addCssLibrary(
-					'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.css',
-					'stylesheet',
-					'all',
-					'LeafletCss', /* title */
-					false, /* compress */
-					true, /* force on top */
-					'', /* allwrap */
-					true /* exlude from concatenation */
-				);
-			} else {
-				$this->pageRenderer->addCssLibrary(
-					'/typo3conf/ext/rt_simpleosm/Resources/Public/Css/leaflet.min.css',
-					'stylesheet',
-					'all',
-					'LeafletCss', /* title */
-					true, /* compress */
-					true, /* force on top */
-					'', /* allwrap */
-					true /* exlude from concatenation */
-				);
-			}
+        // Renders map leaflet script
+        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, true);
+        $this->view->assign('cUid', $cUid);
 
-			// Inject OSM fullscreen plugin CSS
-			if ( $displayFullScreenButton === '1' ) {
-				if ( $extConf['useCdn'] === '1' ) {
-					$this->pageRenderer->addFooterData(
-						'<link rel="stylesheet" href="https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css" />'
-					);
-				} else {
-					$this->pageRenderer->addFooterData(
-						'<link rel="stylesheet" href="/typo3conf/ext/rt_simpleosm/Resources/Public/Css/leaflet.fullscreen.min.css" />'
-					);
-				}
-			}
+        return $this->htmlResponse();
+    }
 
-			// Inject leaflet MiniMap CSS
-			if($displayMiniMap === '1') {
-				if ( $extConf['useCdn'] === '1' ) {
-					$this->pageRenderer->addFooterData(
-						'<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css" />'
-					);
-				} else {
-					$this->pageRenderer->addFooterData(
-						'<link rel="stylesheet" href="/typo3conf/ext/rt_simpleosm/Resources/Public/Css/Control.MiniMap.min.css" />'
-					);
-				}
-			}
+    /**
+     * Loads Leaflet and its plugins, from a CDN or from the extension
+     */
+    private function addAssets(bool $fullScreen, bool $miniMap, bool $captionMenu): void
+    {
+        $useCdn = !empty($this->extensionConfiguration->get('rt_simpleosm')['useCdn']);
+        $compress = !$useCdn;
 
-			// Inject External Caption Menu CSS
-			if ( $displayCaptionMenu === '1' ) {
-				$this->pageRenderer->addFooterData(
-					'<link rel="stylesheet" href="/typo3conf/ext/rt_simpleosm/Resources/Public/Css/captionmenu.css" />'
-				);
-			}
+        $this->pageRenderer->addCssLibrary(
+            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.css' : self::CSS_PATH . 'leaflet.min.css',
+            compress: $compress,
+            forceOnTop: true,
+            excludeFromConcatenation: true
+        );
+        $this->pageRenderer->addJsFooterLibrary(
+            'leafletJS',
+            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.js' : self::JS_PATH . 'leaflet.min.js',
+            compress: $compress,
+            forceOnTop: true,
+            excludeFromConcatenation: true
+        );
 
-			// Inject map css
-			$mapCss = '
-		        #map_' . $cUid . ' {
-		            width: ' . $mapWidth . ';
-					height: ' . $mapHeight . ';
-					border-radius: ' . $borderRadiusMap . ';
-				}
-			';
+        if ($fullScreen) {
+            $this->pageRenderer->addCssFile(
+                $useCdn ? 'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/leaflet.fullscreen.css' : self::CSS_PATH . 'leaflet.fullscreen.min.css',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+            $this->pageRenderer->addJsFooterLibrary(
+                'leafletFullscreenJS',
+                $useCdn ? 'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js' : self::JS_PATH . 'Leaflet.fullscreen.min.js',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+        }
 
-			$this->pageRenderer->addCssInlineBlock( 'mapCss_' . $cUid, $mapCss, true );
+        if ($miniMap) {
+            $this->pageRenderer->addCssFile(
+                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css' : self::CSS_PATH . 'Control.MiniMap.min.css',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+            $this->pageRenderer->addJsFooterLibrary(
+                'leafletMiniMapJS',
+                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js' : self::JS_PATH . 'Control.MiniMap.min.js',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+        }
 
-			// Inject Leaflet JS lib
-			if ( $extConf['useCdn'] === '1' ) {
-				$this->pageRenderer->addJsFooterLibrary(
-					'leafletJS', /* name */
-					'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.js',
-					'text/javascript', /* type */
-					false, /* compress*/
-					true, /* force on top */
-					'', /* allwrap */
-					true /* exlude from concatenation */
-				);
-			} else {
-				$this->pageRenderer->addJsFooterLibrary(
-					'leafletJS', /* name */
-					'/typo3conf/ext/rt_simpleosm/Resources/Public/JavaScript/leaflet.min.js',
-					'text/javascript', /* type */
-					true, /* compress*/
-					true, /* force on top */
-					'', /* allwrap */
-					true /* exlude from concatenation */
-				);
-			}
+        if ($captionMenu) {
+            $this->pageRenderer->addCssFile(self::CSS_PATH . 'captionmenu.css');
+        }
+    }
 
-			// Inject OSM fullscreen plugin JS lib
-			if ( $displayFullScreenButton === '1' ) {
-				if ( $extConf['useCdn'] === '1' ) {
-					$this->pageRenderer->addJsFooterLibrary(
-						'leafletFullscreenJS',  /* name */
-						'https://api.mapbox.com/mapbox.js/plugins/leaflet-fullscreen/v1.0.1/Leaflet.fullscreen.min.js',
-						'text/javascript', /* type */
-						false, /* compress*/
-						false, /* force on top */
-						'', /* allwrap */
-						true /* exlude from concatenation */
-					);
-				} else {
-					$this->pageRenderer->addJsFooterLibrary(
-						'leafletFullscreenJS',  /* name */
-						'/typo3conf/ext/rt_simpleosm/Resources/Public/JavaScript/Leaflet.fullscreen.min.js',
-						'text/javascript', /* type */
-						true, /* compress*/
-						false, /* force on top */
-						'', /* allwrap */
-						true /* exlude from concatenation */
-					);
-				}
-			}
+    /**
+     * Returns marker popup content
+     */
+    private function getPopupContent(Osm $marker, int $popupOptions): string
+    {
+        if ($popupOptions < 2) {
+            return '';
+        }
+        $popupContent = $marker->getTitle();
+        if ($popupOptions === 3) {
+            $popupContent .= '<br />' . nl2br($marker->getAddress());
+        }
 
-			// Inject Leaflet Minimap JS Lib
-			if($displayMiniMap === '1') {
-				if( $extConf['useCdn'] === '1' ) {
-					$this->pageRenderer->addJsFooterLibrary(
-						'leafletMiniMapJS',  /* name */
-						'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js',
-						'text/javascript', /* type */
-						false, /* compress*/
-						false, /* force on top */
-						'', /* allwrap */
-						true /* exlude from concatenation */
-					);
-				} else {
-					$this->pageRenderer->addJsFooterLibrary(
-						'leafletMiniMapJS',  /* name */
-						'/typo3conf/ext/rt_simpleosm/Resources/Public/JavaScript/Control.MiniMap.min.js',
-						'text/javascript', /* type */
-						true, /* compress*/
-						false, /* force on top */
-						'', /* allwrap */
-						false /* exlude from concatenation */
-					);
-				}
-			}
+        return trim(str_replace(["\n", "\r"], '', $popupContent));
+    }
 
-			// Define map and title layer 1
-			$leafletScript = '
-					window[\'map_' . $cUid . '\'] = new L.map(\'map_' . $cUid . '\', ' . $mapConf . ');
-					L.tileLayer(\'' . $tileLayer . '\', ' . $attribution . ').addTo(window[\'map_' . $cUid . '\']);
-			';
+    /**
+     * Keeps a dimension entered by an editor from leaving its CSS declaration
+     */
+    private function sanitizeCssValue(string $setting, string $default): string
+    {
+        $value = trim((string)preg_replace('#[^\w\s.,%()+*/-]#', '', (string)($this->settings[$setting] ?? '')));
 
-			// Zoom control options
-			if ( $displayZoomButtons === '1' ) {
-				$leafletScript .= '
-			         window[\'zoomOptions_' . $cUid . '\'] = { zoomInTitle: \'' . LocalizationUtility::translate( 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang.xlf:map.label.zoomIn', 'rt_simpleosm' ) . '\', zoomOutTitle: \'' . LocalizationUtility::translate( 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang.xlf:map.label.zoomOut', 'rt_simpleosm' ) . '\', position:\'topleft\' };
-			         L.control.zoom(window[\'zoomOptions_' . $cUid . '\']).addTo(window[\'map_' . $cUid . '\']);
-			     ';
-			}
+        return $value === '' ? $default : $value;
+    }
 
-			// Add Title layer 2
-			if ( ! empty( $tileLayer2 ) && ! empty( $attribution2 ) ) {
-				$leafletScript .= '
-	                 L.tileLayer(\'' . $tileLayer2 . '\', ' . $attribution2 . ').addTo(window[\'map_' . $cUid . '\']);
-				';
-			}
+    private function encode(array $data): string
+    {
+        return json_encode($data, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    }
 
-			// Add markers
-			$markers_data = array_map( function( Osm $map ) {
-				return '{   latlng: ['   . $map->getLatitude() . ',' . $map->getLongitude() . '], '.
-				            'popup: \''  . addslashes( $this->getPopupContent($map) ) . '\',' .
-				            'icon: \''   . PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($GLOBALS['TCA']['tx_rtsimpleosm_domain_model_osm']['columns']['markericon']['config']['items'][$map->getMarkericon()][2])) . '\',' .
-				            'shadow: \'' . PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($GLOBALS['TCA']['tx_rtsimpleosm_domain_model_osm']['columns']['markericon']['config']['items'][$map->getMarkericon()][3])) . '\'' .
-				       ' }';
-			}, $markers );
-			$leafletScript .= '
-				let markers_' . $cUid . '_data = [' . join( ',', $markers_data ) . '], group_' . $cUid . ' = new L.featureGroup([]), marker_' . $cUid . ', i_' . $cUid . '=0;
-				window[\'mapMarkers_' . $cUid . '\'] = [];
-				while (marker_' . $cUid . ' = markers_' . $cUid . '_data[i_' . $cUid . '++]) {
-					let LeafIcon = L.Icon.extend({ options: { shadowUrl: marker_' . $cUid . '.shadow, iconSize: [25, 41], shadowSize: [60, 74], iconAnchor: [12, 41], shadowAnchor: [31, 51], popupAnchor: [0, -40] } });				
-					let customMarker = new LeafIcon({iconUrl: marker_' . $cUid . '.icon});
-					let mapMarker = new L.marker(marker_' . $cUid . '.latlng, {icon: customMarker});
-					mapMarker' . ( ( $popupOptions > 1 ) ? '.bindPopup(marker_' . $cUid . '.popup)' : '' ) . ';
-					group_' . $cUid . '.addLayer(mapMarker);
-					window[\'mapMarkers_' . $cUid . '\'].push(mapMarker);
-				}
-				window[\'map_' . $cUid . '\'].fitBounds(group_' . $cUid . '.getBounds(), {padding: [25,25], maxZoom: ' . $zoom . '})' . ( ( $popupOptions > 0 ) ? '.addLayer(group_' . $cUid . ')' : '') . ';
-			';
-
-			if($displayMiniMap === '1') {
-				$leafletScript .= '
-					let osm2_' . $cUid . ' = new L.TileLayer(\''.$tileLayer.'\');
-					let miniMap_' . $cUid . ' = new L.Control.MiniMap(osm2_' . $cUid . ', {toggleDisplay: true}).addTo(window[\'map_' . $cUid . '\']);
-				';
-			}
-			
-			// Add full screen button
-			if ( $displayFullScreenButton === '1' ) {
-				$leafletScript .= '
-					window[\'map_' . $cUid . '\'].addControl(new L.Control.Fullscreen({
-	                    title: {
-	                        \'false\': \'' . LocalizationUtility::translate( 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang.xlf:map.label.viewFullscreen', 'rt_simpleosm' ) . '\',
-	                        \'true\': \'' . LocalizationUtility::translate( 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang.xlf:map.label.exitFullscreen', 'rt_simpleosm' ) . '\'
-	                    }
-					}));
-				';
-			}
-
-			// Add External Caption Menu JS
-			if ( $displayCaptionMenu === '1' ) {
-				$leafletScript .= '
-					let captionLinks_' . $cUid . ' = document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '"]\');
-					for (let cl=0; cl<captionLinks_' . $cUid . '.length; cl++) {
-						 captionLinks_' . $cUid . '[cl].addEventListener("click", function() {
-						     window[\'mapMarkers_' . $cUid . '\'][cl].openPopup();
-						     window[\'map_' . $cUid . '\'].setView(window[\'mapMarkers_' . $cUid . '\'][cl].getLatLng());
-						     if(this.blur)this.blur();
-						 });
-					}
-				';
-				$markersMenuItems = [];
-				foreach ($markers as $markerMenuItem) {
-					array_push($markersMenuItems, [
-						'muid'   => $markerMenuItem->getMapmarkeruid(),
-						'icon'  => PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($GLOBALS['TCA']['tx_rtsimpleosm_domain_model_osm']['columns']['markericon']['config']['items'][$markerMenuItem->getMarkericon()][2])),
-						'title' => $markerMenuItem->getTitle()
-					]);
-				}
-				$this->view->assignMultiple( [
-					'displayCaptionMenu' => $displayCaptionMenu,
-					'markersMenuItems'   => $markersMenuItems,
-					'popupOptions'      => $popupOptions
-				]);
-			}
-
-			// Renders map leaflet script
-			$this->pageRenderer->addJsFooterInlineCode( 'leafletScript_' . $cUid, $leafletScript, true );
-			$this->view->assign( 'cUid', $cUid );
-			
-		} else {
-			$this->pageRenderer->addCssLibrary(
-				'/typo3conf/ext/rt_simpleosm/Resources/Public/Css/osmalert.css',
-				'stylesheet',
-				'all',
-				'OsmAlert', /* title */
-				true, /* compress */
-				true, /* force on top */
-				'', /* allwrap */
-				false /* exlude from concatenation */
-			);
-			$this->view->assign( 'noValidMapRecordSelected', true );
-		}
-	}
-
-	/**
-	 * Returns marker popup content
-	 * @param $map Osm
-	 * @return string
-	 */
-	private function getPopupContent( Osm $map ) {
-		if ( in_array($this->settings['PopupOptions'],['0','1']) ) {
-			return '';
-		}
-		//Define popup content
-		$popupContent = $map->getTitle();
-		if( '3' === $this->settings['PopupOptions'] ) {
-			$popupContent .= '<br />' . nl2br( $map->getAddress() );
-		}
-		return trim( str_replace( array( "\n\r", "\n", "\r" ), '', $popupContent ) );
-	}
+    private function translate(string $key): string
+    {
+        return (string)LocalizationUtility::translate($key, 'RtSimpleosm');
+    }
 }

@@ -1,57 +1,54 @@
-{namespace core = TYPO3\CMS\Core\ViewHelpers}
-<html lang="en" xmlns:f="https://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-core="true" data-namespace-typo3-fluid="true">
-    <div class="panel-body" style="{flex.background_style}">
-        <h3><core:icon identifier="{flex.plugin_icon}" size="default"/>&nbsp;{flex.plugin_title}</h3>
-        <h4><em>{flex.plugin_function}</em></h4>
-        <ul class="list-group" style="opacity: 0.85;">
-            <f:if condition="{flex.contents.selectAMapRecord}">
-                <f:then>
-                    <li class="list-group-item">
-                        <f:format.raw>{flex.contents.selectAMapRecord}</f:format.raw>
-                    </li>
-                </f:then>
-                <f:else>
-                    <li class="list-group-item">
-                        <f:if condition="{flex.contents.noValidMapRecordSelected}">
-                            <f:then>
-                                <f:format.raw>{flex.contents.noValidMapRecordSelected}</f:format.raw>
-                            </f:then>
-                            <f:else>
-                                <ul class="list-group">
-                                    <f:for each="{flex.contents.markers}" as="osm">
-                                        <li class="list-group-item">
-                                            <img src="{osm.icon}" width="15" alt="osm">&nbsp;
-                                            <strong>{osm.title}</strong>&nbsp;[{osm.uid}]<br />
-                                            <f:format.raw>{osm.address}</f:format.raw>
-                                            <f:format.raw>{osm.latitude}</f:format.raw>
-                                            <f:format.raw>{osm.longitude}</f:format.raw>
-                                        </li>
-                                    </f:for>
-                                </ul>
-                            </f:else>
-                        </f:if>
-
-                    </li>
-                    <li class="list-group-item">
-                        <f:image width="85" height="85" src="{flex.contents.mapStyleImg}" alt="map_style" /><br />
-                        <f:format.raw>{flex.contents.mapStyleLabel}</f:format.raw>
-                    </li>
-                    <li class="list-group-item">
-                        <f:format.raw>{flex.contents.mapWidth}</f:format.raw>
-                        <f:format.raw>{flex.contents.mapHeight}</f:format.raw>
-                        <f:format.raw>{flex.contents.borderRadiusMap}</f:format.raw>
-                    </li>
-                    <li class="list-group-item">
-                        <f:format.raw>{flex.contents.zoom}</f:format.raw>
-                        <f:format.raw>{flex.contents.popupOptions}</f:format.raw>
-                        <f:format.raw>{flex.contents.scrollWheelZoom}</f:format.raw>
-                        <f:format.raw>{flex.contents.displayZoomButtons}</f:format.raw>
-                        <f:format.raw>{flex.contents.displayFullScreenButton}</f:format.raw>
-                        <f:format.raw>{flex.contents.displayMiniMap}</f:format.raw>
-                        <f:format.raw>{flex.contents.displayCaptionMenu}</f:format.raw>
-                    </li>
-                </f:else>
-            </f:if>
-        </ul>
-    </div>
+<html lang="en"
+      xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+      xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<f:variable name="labels" value="LLL:EXT:rt_simpleosm/Resources/Private/Language/" />
+<div class="p-3" style="{backgroundStyle}">
+    <h3><core:icon identifier="rt_simpleosm-plugin-sosm" size="default" /> <f:translate key="{labels}locallang_db.xlf:tx_rt_simpleosm_sosm.name" /></h3>
+    <ul class="list-group" style="opacity: 0.85;">
+        <f:if condition="{hasSelection}">
+            <f:then>
+                <f:if condition="{markers}">
+                    <f:then>
+                        <f:for each="{markers}" as="marker">
+                            <li class="list-group-item">
+                                <img src="{marker.icon}" width="15" alt="" />
+                                <strong>{marker.record.title}</strong> [{marker.record.uid}]<br />
+                                <strong><em><f:translate key="{labels}locallang_db.xlf:tx_rtsimpleosm_domain_model_osm.address" /></em></strong>: {marker.record.address}<br />
+                                <strong><em><f:translate key="{labels}locallang_db.xlf:tx_rtsimpleosm_domain_model_osm.latitude" /></em></strong>: {marker.record.latitude}<br />
+                                <strong><em><f:translate key="{labels}locallang_db.xlf:tx_rtsimpleosm_domain_model_osm.longitude" /></em></strong>: {marker.record.longitude}
+                            </li>
+                        </f:for>
+                    </f:then>
+                    <f:else>
+                        <li class="list-group-item">
+                            <core:icon identifier="actions-exclamation-triangle" />
+                            <f:format.raw><f:translate key="{labels}locallang.xlf:map.label.noValidMapRecordSelected" /></f:format.raw>
+                        </li>
+                    </f:else>
+                </f:if>
+                <li class="list-group-item">
+                    <img src="{f:uri.resource(path: 'EXT:rt_simpleosm/Resources/Public/maps/map_{mapStyle}.png')}" width="85" height="85" alt="" /><br />
+                    <strong><em><f:translate key="{labels}locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle" /></em></strong>:
+                    <f:translate key="{labels}locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle.{mapStyle}" />
+                </li>
+                <f:for each="{0: styling, 1: options}" as="rows">
+                    <f:if condition="{rows}">
+                        <li class="list-group-item">
+                            <f:for each="{rows}" as="value" key="label">
+                                <strong><em>{label}</em></strong>: {value}<br />
+                            </f:for>
+                        </li>
+                    </f:if>
+                </f:for>
+            </f:then>
+            <f:else>
+                <li class="list-group-item">
+                    <core:icon identifier="actions-exclamation-triangle" />
+                    <f:translate key="{labels}locallang_be.xlf:simpleosm.message.selectAMapRecord" />
+                </li>
+            </f:else>
+        </f:if>
+    </ul>
+</div>
 </html>

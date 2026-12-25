@@ -1,0 +1,14 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  SYRADEV\RtSimpleosm\:
+    resource: '../Classes/*'
+    exclude: '../Classes/Domain/Model/*'
+
+  SYRADEV\RtSimpleosm\EventListener\PluginPreviewRenderer:
+    tags:
+      - name: event.listener
+        identifier: 'rt-simpleosm/plugin-preview'

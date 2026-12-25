@@ -11,6 +11,20 @@
 ChangeLog
 =========
 
+2026-12-24 : Version 5.0.0
+
+    - Added compatibility for TYPO3 V12 LTS (PHP 8.1 or higher).
+    - Removed support for TYPO3 V8, V9 and V10. Use version 4.1.2 instead.
+    - The TypoScript files are now named constants.typoscript and setup.typoscript. Adapt your own imports if you load them directly.
+    - Bug correction : the "no valid map record" message is displayed when none of the selected records is available.
+
+    Update note from version 4.X :
+
+        - Update extension,
+        - Run "vendor/bin/typo3 extension:setup",
+        - Flush TYPO3 and PHP cache.
+
+
 2020-12-29 : Upload of version 4.1.2
 
     - Added Compatibility for TYPO3 V10 LTS.

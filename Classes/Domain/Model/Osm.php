@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SYRADEV\RtSimpleosm\Domain\Model;
 
 /***
@@ -13,7 +15,7 @@ namespace SYRADEV\RtSimpleosm\Domain\Model;
  *
  ***/
 
-use \TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
  * Osm
@@ -24,49 +26,48 @@ class Osm extends AbstractEntity {
 	 *
 	 * @var string
 	 */
-	protected $title = '';
+	protected string $title = '';
 
 	/**
 	 * Map latitude
 	 *
 	 * @var string
 	 */
-	protected $latitude = '';
+	protected string $latitude = '';
 
 	/**
 	 * Map longitude
 	 *
 	 * @var string
 	 */
-	protected $longitude = '';
+	protected string $longitude = '';
 
 	/**
 	 * Marker address
 	 *
 	 * @var string
 	 */
-	protected $address = '';
+	protected string $address = '';
 
 	/**
 	 * Marker icon
 	 *
 	 * @var integer
 	 */
-	protected $markericon = 0;
+	protected int $markericon = 0;
 
 	/**
 	 * Map Marker Unic Id
 	 *
 	 * @var string
 	 */
-	 protected $mapmarkeruid = '';
+	 protected string $mapmarkeruid = '';
 
 	/**
 	 * Returns the title
-	 *
 	 * @return string $title
 	 */
-	public function getTitle() {
+	public function getTitle(): string {
 		return $this->title;
 	}
 
@@ -74,19 +75,17 @@ class Osm extends AbstractEntity {
 	 * Sets the title
 	 *
 	 * @param string $title
-	 *
 	 * @return void
 	 */
-	public function setTitle( $title ) {
+	public function setTitle(string $title): void {
 		$this->title = $title;
 	}
 
 	/**
 	 * Returns the latitude
-	 *
 	 * @return string $latitude
 	 */
-	public function getLatitude() {
+	public function getLatitude(): string {
 		return $this->latitude;
 	}
 
@@ -94,19 +93,17 @@ class Osm extends AbstractEntity {
 	 * Sets the latitude
 	 *
 	 * @param string $latitude
-	 *
 	 * @return void
 	 */
-	public function setLatitude( $latitude ) {
+	public function setLatitude(string $latitude): void {
 		$this->latitude = $latitude;
 	}
 
 	/**
 	 * Returns the longitude
-	 *
 	 * @return string $longitude
 	 */
-	public function getLongitude() {
+	public function getLongitude(): string {
 		return $this->longitude;
 	}
 
@@ -114,19 +111,17 @@ class Osm extends AbstractEntity {
 	 * Sets the longitude
 	 *
 	 * @param string $longitude
-	 *
 	 * @return void
 	 */
-	public function setLongitude( $longitude ) {
+	public function setLongitude(string $longitude): void {
 		$this->longitude = $longitude;
 	}
 
 	/**
 	 * Returns the address
-	 *
 	 * @return string $address
 	 */
-	public function getAddress() {
+	public function getAddress(): string {
 		return $this->address;
 	}
 
@@ -134,10 +129,9 @@ class Osm extends AbstractEntity {
 	 * Sets the address
 	 *
 	 * @param string $address
-	 *
 	 * @return void
 	 */
-	public function setAddress( $address ) {
+	public function setAddress(string $address): void {
 		$this->address = $address;
 	}
 
@@ -145,19 +139,17 @@ class Osm extends AbstractEntity {
 	 * Sets the uid
 	 *
 	 * @param int $uid
-	 *
 	 * @return void
 	 */
-	public function setUid( $uid ) {
+	public function setUid(int $uid): void {
 		$this->uid = $uid;
 	}
 	
 	/**
 	 * Returns the marker icon
-	 *
 	 * @return integer $markericon
 	 */
-	public function getMarkericon() {
+	public function getMarkericon(): int {
 		return $this->markericon;
 	}
 
@@ -165,19 +157,17 @@ class Osm extends AbstractEntity {
 	 * Sets the marker icon
 	 *
 	 * @param integer $markericon
-	 *
 	 * @return void
 	 */
-	public function setMarkericon( $markericon ) {
+	public function setMarkericon(int $markericon): void {
 		$this->markericon = $markericon;
 	}
 
 	/**
 	 * Returns the map marker unic id
-	 *
 	 * @return string $mapmarkeruid
 	 */
-	public function getMapmarkeruid() {
+	public function getMapmarkeruid(): string {
 		return $this->mapmarkeruid;
 	}
 
@@ -185,10 +175,9 @@ class Osm extends AbstractEntity {
 	 * Sets the map marker unic id
 	 *
 	 * @param string $mapmarkeruid
-	 *
 	 * @return void
 	 */
-	public function setMapmarkeruid( $mapmarkeruid ) {
+	public function setMapmarkeruid(string $mapmarkeruid): void {
 		$this->mapmarkeruid = $mapmarkeruid;
 	}
 }
