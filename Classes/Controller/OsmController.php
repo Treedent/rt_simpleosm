@@ -115,8 +115,7 @@ class OsmController extends ActionController
         $zoom = (int)($this->settings['Zoom'] ?? 16);
         $popupOptions = (int)($this->settings['PopupOptions'] ?? 0);
 
-        // Uid of the current content element
-        $cUid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
+        $cUid = $this->getMapId();
 
         $tileProvider = TileProviders::get((int)($this->settings['MapStyle'] ?? 0));
 
@@ -245,11 +244,11 @@ class OsmController extends ActionController
             $this->view->assignMultiple([
                 'displayCaptionMenu' => '1',
                 'popupOptions' => $popupOptions,
-                'markersMenuItems' => array_map(static fn(Osm $marker): array => [
-                    'muid' => $marker->getMapmarkeruid(),
+                'markersMenuItems' => array_map(static fn(Osm $marker, int $index): array => [
+                    'muid' => 'mapMarker-' . $cUid . '-' . $index,
                     'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
                     'title' => $marker->getTitle(),
-                ], $this->osmRepository->setMapMarkersUids($markers, $cUid)),
+                ], $markers, array_keys($markers)),
             ]);
         }
 
@@ -318,6 +317,22 @@ class OsmController extends ActionController
         }
 
         return trim(str_replace(["\n", "\r"], '', $popupContent));
+    }
+
+    /**
+     * Uid of the content element, with a number if it is displayed several times on the page ("Insert records")
+     */
+    private function getMapId(): string
+    {
+        $uid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
+        $frontendController = $this->request->getAttribute('frontend.controller');
+        if ($frontendController === null) {
+            return (string)$uid;
+        }
+        $count = ($frontendController->register['rtSimpleosmMaps'][$uid] ?? 0) + 1;
+        $frontendController->register['rtSimpleosmMaps'][$uid] = $count;
+
+        return $uid . ($count > 1 ? '_' . $count : '');
     }
 
     /**

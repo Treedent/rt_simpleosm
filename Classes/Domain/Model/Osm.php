@@ -57,13 +57,6 @@ class Osm extends AbstractEntity {
 	protected int $markericon = 0;
 
 	/**
-	 * Map Marker Unic Id
-	 *
-	 * @var string
-	 */
-	 protected string $mapmarkeruid = '';
-
-	/**
 	 * Returns the title
 	 * @return string $title
 	 */
@@ -161,23 +154,5 @@ class Osm extends AbstractEntity {
 	 */
 	public function setMarkericon(int $markericon): void {
 		$this->markericon = $markericon;
-	}
-
-	/**
-	 * Returns the map marker unic id
-	 * @return string $mapmarkeruid
-	 */
-	public function getMapmarkeruid(): string {
-		return $this->mapmarkeruid;
-	}
-
-	/**
-	 * Sets the map marker unic id
-	 *
-	 * @param string $mapmarkeruid
-	 * @return void
-	 */
-	public function setMapmarkeruid(string $mapmarkeruid): void {
-		$this->mapmarkeruid = $mapmarkeruid;
 	}
 }

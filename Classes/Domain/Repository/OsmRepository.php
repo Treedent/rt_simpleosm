@@ -241,19 +241,4 @@ class OsmRepository extends Repository
 
         return $markers;
     }
-
-    /**
-     * Sets the id that links each marker to its entry in the caption menu
-     *
-     * @param list<Osm> $markers
-     * @return list<Osm>
-     */
-    public function setMapMarkersUids(array $markers, int $contentUid): array
-    {
-        foreach ($markers as $i => $marker) {
-            $marker->setMapmarkeruid('mapMarker-' . $contentUid . '-' . $i);
-        }
-
-        return $markers;
-    }
 }
