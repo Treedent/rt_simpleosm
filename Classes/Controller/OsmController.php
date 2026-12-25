@@ -100,6 +100,7 @@ class OsmController extends ActionController
         ]);
         $leafletScript = '
             ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $mapConf . ');
+            ' . $map . '.attributionControl.setPrefix(\'<a href="https://leafletjs.com">Leaflet</a>\');
         ';
         foreach ($tileProvider['layers'] as [$tileUrl, $tileOptions]) {
             $leafletScript .= '
@@ -198,14 +199,14 @@ class OsmController extends ActionController
         $compress = !$useCdn;
 
         $this->pageRenderer->addCssLibrary(
-            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.css' : self::CSS_PATH . 'leaflet.min.css',
+            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css' : self::CSS_PATH . 'leaflet.min.css',
             compress: $compress,
             forceOnTop: true,
             excludeFromConcatenation: true
         );
         $this->pageRenderer->addJsFooterLibrary(
             'leafletJS',
-            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/leaflet.min.js' : self::JS_PATH . 'leaflet.min.js',
+            $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js' : self::JS_PATH . 'leaflet.min.js',
             compress: $compress,
             forceOnTop: true,
             excludeFromConcatenation: true

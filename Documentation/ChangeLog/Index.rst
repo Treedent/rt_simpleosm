@@ -33,6 +33,8 @@ ChangeLog
 
     - New button in the map records to fill in the coordinates from the address. The online service is set in the extension configuration.
 
+    - Leaflet updated from 1.7.1 to 1.9.4. The "Leaflet" credit on the maps is unchanged.
+
     Update note from version 4.X :
 
         - Update extension,
