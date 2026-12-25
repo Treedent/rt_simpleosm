@@ -12,3 +12,7 @@ services:
     tags:
       - name: event.listener
         identifier: 'rt-simpleosm/plugin-preview'
+
+  # Fetched with GeneralUtility::makeInstance() by the form element
+  SYRADEV\RtSimpleosm\Service\GeocodingService:
+    public: true

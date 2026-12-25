@@ -55,18 +55,6 @@
                 <source>Please select a map record.</source>
                 <target>Veuillez sélectionner un enregistrement de carte.</target>
             </trans-unit>
-            <trans-unit id="simpleosm.message.getLatLong.title">
-                <source>Visit one of these urls to find coordinates from an address:</source>
-                <target>Visitez une de ces urls pour trouver les coodonnées d'une adresse :</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.message.getLatLong.text">
-                <source>Get Latitude and Longitude from an address: https://www.latlong.net.</source>
-                <target>Obtenir la latitude et la longitude depuis une adresse : https://www.latlong.net.</target>
-            </trans-unit>
-            <trans-unit id="simpleosm.message.getLatLong2.text">
-                <source>Get Latitude and Longitude from an address: https://www.gps-coordinates.net.</source>
-                <target>Obtenir la latitude et la longitude depuis une adresse : https://www.gps-coordinates.net.</target>
-            </trans-unit>
             <trans-unit id="about.SYRADEV.title">
                 <source>About SYRADEV</source>
                 <target>A propos de SYRADEV</target>
@@ -74,6 +62,50 @@
             <trans-unit id="about.SYRADEV.text">
                 <source>Development of functional and custom TYPO3 extensions since 2004.</source>
                 <target>Développement d'extensions TYPO3 fonctionnelles et sur mesure depuis 2004.</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.label">
+                <source>GPS coordinates</source>
+                <target>Coordonnées GPS</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.button">
+                <source>Get coordinates from the address</source>
+                <target>Obtenir les coordonnées depuis l'adresse</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.service">
+                <source>The address is sent to %s.</source>
+                <target>L'adresse est envoyée à %s.</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.searching">
+                <source>Searching…</source>
+                <target>Recherche en cours…</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.found">
+                <source>Coordinates filled in for:</source>
+                <target>Coordonnées remplies pour :</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.severalFound">
+                <source>Several places match. Check that the selected one is right, or choose another:</source>
+                <target>Plusieurs lieux correspondent. Vérifiez que le lieu sélectionné est le bon, ou choisissez-en un autre :</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.notFound">
+                <source>No coordinates found for this address. Check or shorten it, or enter the coordinates by hand.</source>
+                <target>Aucune coordonnée trouvée pour cette adresse. Vérifiez-la ou raccourcissez-la, ou saisissez les coordonnées à la main.</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.emptyAddress">
+                <source>Enter an address first.</source>
+                <target>Saisissez d'abord une adresse.</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.error">
+                <source>The geocoding service did not answer. Try again later, or enter the coordinates by hand.</source>
+                <target>Le service de géocodage n'a pas répondu. Réessayez plus tard ou saisissez les coordonnées à la main.</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.notConfigured">
+                <source>No geocoding service is set in the extension configuration. Enter the coordinates by hand.</source>
+                <target>Aucun service de géocodage n'est défini dans la configuration de l'extension. Saisissez les coordonnées à la main.</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.extmng.geocodingServiceUrl">
+                <source>Geocoding service URL : Online service that finds the coordinates of an address. {address} is replaced by the address. The answer must be in the Photon (GeoJSON) or Nominatim (JSON) format. Leave empty to disable the button.</source>
+                <target>URL du service de géocodage : Service en ligne qui trouve les coordonnées d'une adresse. {address} est remplacé par l'adresse. La réponse doit être au format Photon (GeoJSON) ou Nominatim (JSON). Laisser vide pour désactiver le bouton.</target>
             </trans-unit>
         </body>
     </file>

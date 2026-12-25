@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SYRADEV\RtSimpleosm\Controller;
+
+/***
+ *
+ * This file is part of the "Simple OpenStreetMap" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *
+ ***/
+
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
+use SYRADEV\RtSimpleosm\Service\GeocodingService;
+use TYPO3\CMS\Backend\Attribute\Controller;
+use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Http\JsonResponse;
+
+/**
+ * Backend AJAX endpoint of the "get coordinates" button
+ */
+#[Controller]
+final class GeocodingController
+{
+    public function __construct(
+        private readonly GeocodingService $geocodingService,
+        private readonly LoggerInterface $logger
+    ) {}
+
+    public function searchAction(ServerRequestInterface $request): ResponseInterface
+    {
+        if (!$this->getBackendUser()->check('tables_modify', 'tx_rtsimpleosm_domain_model_osm')) {
+            return new JsonResponse(['success' => false, 'results' => []], 403);
+        }
+
+        try {
+            $results = $this->geocodingService->findCoordinates((string)($request->getParsedBody()['address'] ?? ''));
+        } catch (\RuntimeException $exception) {
+            $this->logger->warning('Geocoding failed: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+
+            return new JsonResponse(['success' => false, 'results' => []]);
+        }
+
+        return new JsonResponse(['success' => true, 'results' => $results]);
+    }
+
+    private function getBackendUser(): BackendUserAuthentication
+    {
+        return $GLOBALS['BE_USER'];
+    }
+}

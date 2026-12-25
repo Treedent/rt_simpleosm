@@ -119,14 +119,11 @@ return [
             ]
         ],
         'helper' => [
-	        'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.message.getLatLong.title',
-	        'config' => [
-		        'type' => 'user',
+            'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.geocoding.label',
+            'config' => [
+                'type' => 'user',
                 'renderType' => 'rtGPSCoordinates',
-		        'parameters' => [
-			        'color' => '#9ed284'
-		        ]
-	        ]
+            ],
         ],
         'latitude' => [
             'exclude' => false,

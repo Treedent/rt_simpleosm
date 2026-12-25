@@ -27,9 +27,7 @@ you will have to enter for one map
 
 .. tip::
 
-To find the longitude and the latitude from an adress you can use this site :
-
-`latlong.net <https://www.latlong.net/>`_
+Click on "Get coordinates from the address" to fill in the latitude and the longitude. If several places match, choose the right one in the list below the button.
 
 You don't really need to create a Folder page for this. You can store this record in any standard page.
 

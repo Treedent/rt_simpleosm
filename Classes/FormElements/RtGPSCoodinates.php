@@ -15,31 +15,52 @@ namespace SYRADEV\RtSimpleosm\FormElements;
  *
  ***/
 
+use SYRADEV\RtSimpleosm\Service\GeocodingService;
 use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
+use TYPO3\CMS\Core\Imaging\Icon;
+use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
+/**
+ * Button that fills the latitude and longitude fields from the address field
+ */
 class RtGPSCoodinates extends AbstractFormElement
 {
-    private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:';
+    private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.geocoding.';
 
     public function render(): array
     {
-        $languageService = $this->getLanguageService();
-        $color = $this->data['parameterArray']['fieldConf']['config']['parameters']['color'] ?? '#9ed284';
-        $links = [
-            'https://www.latlong.net/' => 'simpleosm.message.getLatLong.text',
-            'https://www.gps-coordinates.net/' => 'simpleosm.message.getLatLong2.text',
-        ];
-
-        $html = '<div style="padding: 15px; background-color: ' . htmlspecialchars($color) . ';">';
-        foreach ($links as $url => $label) {
-            $html .= '<h4><a href="' . $url . '" target="_blank" rel="noopener noreferrer">'
-                . htmlspecialchars($languageService->sL(self::LABELS . $label)) . '</a></h4>';
-        }
-        $html .= '</div>';
-
         $result = $this->initializeResultArray();
-        $result['html'] = $html;
+
+        $geocodingService = GeneralUtility::makeInstance(GeocodingService::class);
+        if (!$geocodingService->isConfigured()) {
+            $result['html'] = '<div class="alert alert-info">' . $this->label('notConfigured') . '</div>';
+
+            return $result;
+        }
+
+        $attributes = [
+            'data-rt-simpleosm-geocoder' => '',
+            'data-record' => 'data[' . $this->data['tableName'] . '][' . $this->data['databaseRow']['uid'] . ']',
+        ];
+        foreach (['searching', 'found', 'severalFound', 'notFound', 'emptyAddress', 'error'] as $message) {
+            $attributes['data-message-' . strtolower($message)] = $this->getLanguageService()->sL(self::LABELS . $message);
+        }
+
+        $result['html'] = '<div ' . GeneralUtility::implodeAttributes($attributes, true, true) . '>'
+            . '<button type="button" class="btn btn-default">'
+            . $this->iconFactory->getIcon('actions-search', Icon::SIZE_SMALL)->render()
+            . ' ' . $this->label('button') . '</button>'
+            . '<div class="form-text">' . sprintf($this->label('service'), htmlspecialchars($geocodingService->getServiceHost())) . '</div>'
+            . '<div class="mt-2" role="status" aria-live="polite"></div>'
+            . '</div>';
+        $result['javaScriptModules'][] = JavaScriptModuleInstruction::create('@syradev/rt-simpleosm/geocoder.js');
 
         return $result;
+    }
+
+    private function label(string $key): string
+    {
+        return htmlspecialchars($this->getLanguageService()->sL(self::LABELS . $key));
     }
 }

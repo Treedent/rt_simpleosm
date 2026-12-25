@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SYRADEV\RtSimpleosm\Service;
+
+/***
+ *
+ * This file is part of the "Simple OpenStreetMap" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *
+ ***/
+
+use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Http\RequestFactory;
+
+/**
+ * Finds the coordinates of an address with the online service set in the extension configuration
+ *
+ * The service answers either in GeoJSON (Photon, Nominatim with format=geojson)
+ * or with a list of places with "lat" and "lon" (Nominatim with format=jsonv2).
+ */
+final class GeocodingService
+{
+    private const PLACEHOLDER = '{address}';
+    private const MAX_RESULTS = 5;
+    private const USER_AGENT = 'TYPO3 rt_simpleosm (+https://github.com/Treedent/rt_simpleosm)';
+
+    public function __construct(
+        private readonly RequestFactory $requestFactory,
+        private readonly ExtensionConfiguration $extensionConfiguration
+    ) {}
+
+    public function isConfigured(): bool
+    {
+        $url = $this->getServiceUrl();
+
+        return preg_match('#^https?://#i', $url) === 1 && str_contains($url, self::PLACEHOLDER);
+    }
+
+    public function getServiceHost(): string
+    {
+        return (string)parse_url($this->getServiceUrl(), PHP_URL_HOST);
+    }
+
+    /**
+     * @return list<array{latitude: string, longitude: string, label: string}>
+     * @throws \RuntimeException if the service is not configured, not reachable or gives an unexpected answer
+     */
+    public function findCoordinates(string $address): array
+    {
+        if (!$this->isConfigured()) {
+            throw new \RuntimeException('The geocoding service URL is not valid', 1798110001);
+        }
+        $address = $this->normalizeAddress($address);
+        if ($address === '') {
+            return [];
+        }
+
+        try {
+            $response = $this->requestFactory->request(
+                str_replace(self::PLACEHOLDER, rawurlencode($address), $this->getServiceUrl()),
+                'GET',
+                [
+                    'headers' => ['Accept' => 'application/json', 'User-Agent' => self::USER_AGENT],
+                    'timeout' => 10,
+                    'http_errors' => false,
+                ]
+            );
+        } catch (\Throwable $exception) {
+            throw new \RuntimeException('The geocoding service is not reachable', 1798110002, $exception);
+        }
+        if ($response->getStatusCode() !== 200) {
+            throw new \RuntimeException('The geocoding service answered with status ' . $response->getStatusCode(), 1798110003);
+        }
+        $data = json_decode((string)$response->getBody(), true);
+        if (!is_array($data)) {
+            throw new \RuntimeException('The geocoding service did not answer in JSON', 1798110004);
+        }
+
+        return $this->parse($data);
+    }
+
+    private function getServiceUrl(): string
+    {
+        return trim((string)($this->extensionConfiguration->get('rt_simpleosm')['geocodingServiceUrl'] ?? ''));
+    }
+
+    private function normalizeAddress(string $address): string
+    {
+        $lines = preg_split('/\R/', strip_tags((string)preg_replace('#<br\s*/?>#i', "\n", $address))) ?: [];
+
+        return implode(', ', array_filter(array_map('trim', $lines), static fn(string $line): bool => $line !== ''));
+    }
+
+    private function parse(array $data): array
+    {
+        $results = [];
+        foreach ($data['features'] ?? $data as $place) {
+            if (!is_array($place)) {
+                continue;
+            }
+            // GeoJSON gives the longitude first
+            $latitude = $place['geometry']['coordinates'][1] ?? $place['lat'] ?? null;
+            $longitude = $place['geometry']['coordinates'][0] ?? $place['lon'] ?? null;
+            if (!is_numeric($latitude) || !is_numeric($longitude)) {
+                continue;
+            }
+            $results[] = [
+                'latitude' => (string)$latitude,
+                'longitude' => (string)$longitude,
+                'label' => $this->getLabel($place['properties'] ?? $place),
+            ];
+            if (count($results) === self::MAX_RESULTS) {
+                break;
+            }
+        }
+
+        return $results;
+    }
+
+    private function getLabel(array $properties): string
+    {
+        if (!empty($properties['display_name'])) {
+            return (string)$properties['display_name'];
+        }
+        $parts = [
+            $properties['name'] ?? '',
+            trim(($properties['housenumber'] ?? '') . ' ' . ($properties['street'] ?? '')),
+            trim(($properties['postcode'] ?? '') . ' ' . ($properties['city'] ?? '')),
+            $properties['country'] ?? '',
+        ];
+
+        return implode(', ', array_unique(array_filter($parts, static fn(string $part): bool => $part !== '')));
+    }
+}

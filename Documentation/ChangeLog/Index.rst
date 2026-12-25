@@ -31,6 +31,8 @@ ChangeLog
 
     - New thumbnails in the map style selector, all centred on the Eiffel Tower.
 
+    - New button in the map records to fill in the coordinates from the address. The online service is set in the extension configuration.
+
     Update note from version 4.X :
 
         - Update extension,

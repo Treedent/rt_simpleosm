@@ -12,3 +12,6 @@ backendPluginInterfaceBackground = 0
 
 # cat=Backend interface/configure/40; type=boolean; label=LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.extmng.useCdn
 useCdn = 1
+
+# cat=Geocoding/service/10; type=string; label=LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.extmng.geocodingServiceUrl
+geocodingServiceUrl = https://photon.komoot.io/api/?limit=5&q={address}
