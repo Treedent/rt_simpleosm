@@ -251,6 +251,22 @@
 				<source>Yellow pin</source>
 				<target>Gelb Stift</target>
 			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.clusterMarkers">
+				<source>Group nearby markers</source>
+				<target>Benachbarte Marker gruppieren</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.clusterMarkers.description">
+				<source>Markers close to each other are replaced by their number, until the visitor zooms in. Useful for maps with many markers.</source>
+				<target>Nahe beieinander liegende Marker werden durch ihre Anzahl ersetzt, bis der Besucher hineinzoomt. Nützlich für Karten mit vielen Markern.</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.gestureHandling">
+				<source>Do not block page scrolling</source>
+				<target>Scrollen der Seite nicht blockieren</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.gestureHandling.description">
+				<source>The mouse wheel and one finger scroll the page. The map is zoomed with Ctrl (or ⌘) + mouse wheel and moved with two fingers. Replaces the option "zoom on mouse wheel scroll".</source>
+				<target>Mausrad und ein Finger scrollen die Seite. Die Karte wird mit Strg (oder ⌘) + Mausrad gezoomt und mit zwei Fingern verschoben. Ersetzt die Option zum Zoomen mit dem Mausrad.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

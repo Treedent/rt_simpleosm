@@ -43,6 +43,22 @@
 				<source><![CDATA[If you don't know where to go, I can not guess for you!<br />Please select a valid published map record in plugin configuration!]]></source>
 				<target><![CDATA[Wenn Sie nicht wissen, wohin Sie gehen sollen, kann ich nicht für Sie raten!<br />Bitte wählen Sie einen gültigen veröffentlichten Kartendatensatz in der Plugin-Konfiguration!]]></target>
 			</trans-unit>
+			<trans-unit id="map.label.cluster">
+				<source>%s markers</source>
+				<target>%s Marker</target>
+			</trans-unit>
+			<trans-unit id="map.label.gestureTouch">
+				<source>Use two fingers to move the map</source>
+				<target>Verschieben Sie die Karte mit zwei Fingern</target>
+			</trans-unit>
+			<trans-unit id="map.label.gestureScroll">
+				<source>Use Ctrl + scroll to zoom the map</source>
+				<target>Zoomen Sie die Karte mit Strg + Mausrad</target>
+			</trans-unit>
+			<trans-unit id="map.label.gestureScrollMac">
+				<source>Use ⌘ + scroll to zoom the map</source>
+				<target>Zoomen Sie die Karte mit ⌘ + Scrollen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

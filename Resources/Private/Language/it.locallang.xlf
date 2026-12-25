@@ -43,6 +43,22 @@
 				<source><![CDATA[If you don't know where to go, I can not guess for you!<br />Please select a valid published map record in plugin configuration!]]></source>
 				<target><![CDATA[Se non sai dove andare, non posso indovinarlo per te! <br /> Seleziona un record valido e pubblicato nella configurazione del plugin!]]></target>
 			</trans-unit>
+			<trans-unit id="map.label.cluster">
+				<source>%s markers</source>
+				<target>%s marcatori</target>
+			</trans-unit>
+			<trans-unit id="map.label.gestureTouch">
+				<source>Use two fingers to move the map</source>
+				<target>Usa due dita per spostare la mappa</target>
+			</trans-unit>
+			<trans-unit id="map.label.gestureScroll">
+				<source>Use Ctrl + scroll to zoom the map</source>
+				<target>Usa Ctrl + rotellina per ingrandire la mappa</target>
+			</trans-unit>
+			<trans-unit id="map.label.gestureScrollMac">
+				<source>Use ⌘ + scroll to zoom the map</source>
+				<target>Usa ⌘ + scorrimento per ingrandire la mappa</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

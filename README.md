@@ -15,6 +15,8 @@ Some various options are available such as:
     - Map zoom on mouse wheel scroll,
     - Mini-map on bottom right corner,
     - External map caption menu,
+    - Grouping of nearby markers,
+    - Page scrolling not blocked by the map (Ctrl + wheel to zoom, two fingers to move),
     - Support for tt_address records.
 
 

@@ -189,6 +189,18 @@
 			<trans-unit id="tx_rt_simpleosm_sosm.markerIcon.18">
 				<source>Yellow pin</source>
 			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.clusterMarkers">
+				<source>Group nearby markers</source>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.clusterMarkers.description">
+				<source>Markers close to each other are replaced by their number, until the visitor zooms in. Useful for maps with many markers.</source>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.gestureHandling">
+				<source>Do not block page scrolling</source>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.gestureHandling.description">
+				<source>The mouse wheel and one finger scroll the page. The map is zoomed with Ctrl (or ⌘) + mouse wheel and moved with two fingers. Replaces the option "zoom on mouse wheel scroll".</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

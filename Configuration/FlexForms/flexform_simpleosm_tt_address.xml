@@ -15,7 +15,7 @@
 								<allowed>tx_rtsimpleosm_domain_model_osm,tt_address</allowed>
 								<size>10</size>
 								<minitems>1</minitems>
-								<maxitems>20</maxitems>
+								<maxitems>500</maxitems>
 								<prepend_tname>1</prepend_tname>
 							</config>
 					</settings.MapRecord>
@@ -249,6 +249,26 @@
 								<default>0</default>
 							</config>
 					</settings.DisplayCaptionMenu>
+
+					<settings.ClusterMarkers>
+							<exclude>0</exclude>
+							<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.clusterMarkers</label>
+							<description>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.clusterMarkers.description</description>
+							<config>
+								<type>check</type>
+								<default>0</default>
+							</config>
+					</settings.ClusterMarkers>
+
+					<settings.GestureHandling>
+							<exclude>0</exclude>
+							<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.gestureHandling</label>
+							<description>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.gestureHandling.description</description>
+							<config>
+								<type>check</type>
+								<default>0</default>
+							</config>
+					</settings.GestureHandling>
 
 				</el>
 			</ROOT>

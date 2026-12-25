@@ -35,6 +35,10 @@ ChangeLog
 
     - Leaflet updated from 1.7.1 to 1.9.4. The "Leaflet" credit on the maps is unchanged.
 
+    - New option to group nearby markers (Leaflet.markercluster 2.0.0).
+    - New option to keep the map from blocking page scrolling (Leaflet.GestureHandling 1.2.2).
+    - Up to 500 map records can be selected in the plugin instead of 20.
+
     Update note from version 4.X :
 
         - Update extension,

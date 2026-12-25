@@ -61,6 +61,8 @@ class OsmController extends ActionController
         $displayFullScreenButton = !empty($this->settings['DisplayFullScreenButton']);
         $displayMiniMap = !empty($this->settings['DisplayMiniMap']);
         $displayCaptionMenu = !empty($this->settings['DisplayCaptionMenu']);
+        $clusterMarkers = !empty($this->settings['ClusterMarkers']);
+        $gestureHandling = !empty($this->settings['GestureHandling']);
         $scrollWheelZoom = !empty($this->settings['ScrollWheelZoom']);
         $zoom = (int)($this->settings['Zoom'] ?? 16);
         $popupOptions = (int)($this->settings['PopupOptions'] ?? 0);
@@ -70,7 +72,7 @@ class OsmController extends ActionController
 
         $tileProvider = TileProviders::get((int)($this->settings['MapStyle'] ?? 0));
 
-        $this->addAssets($displayFullScreenButton, $displayMiniMap, $displayCaptionMenu);
+        $this->addAssets($displayFullScreenButton, $displayMiniMap, $displayCaptionMenu, $clusterMarkers, $gestureHandling);
         $this->pageRenderer->addCssInlineBlock(
             'mapCss_' . $cUid,
             '#map_' . $cUid . ' {'
@@ -91,15 +93,27 @@ class OsmController extends ActionController
         $mapMarkers = 'window[\'mapMarkers_' . $cUid . '\']';
 
         // Define map and tile layers
-        $mapConf = $this->encode([
+        $mapOptions = [
             'zoomControl' => false,
             'minZoom' => $tileProvider['minZoom'],
             'maxZoom' => $tileProvider['maxZoom'],
             'animate' => true,
             'scrollWheelZoom' => $scrollWheelZoom,
-        ]);
+        ];
+        if ($gestureHandling) {
+            $mapOptions['gestureHandling'] = true;
+            $mapOptions['gestureHandlingOptions'] = [
+                // The plugin would otherwise follow the language of the browser instead of the page
+                'text' => [
+                    'touch' => $this->translate('map.label.gestureTouch'),
+                    'scroll' => $this->translate('map.label.gestureScroll'),
+                    'scrollMac' => $this->translate('map.label.gestureScrollMac'),
+                ],
+                'duration' => 1000,
+            ];
+        }
         $leafletScript = '
-            ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $mapConf . ');
+            ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $this->encode($mapOptions) . ');
             ' . $map . '.attributionControl.setPrefix(\'<a href="https://leafletjs.com">Leaflet</a>\');
         ';
         foreach ($tileProvider['layers'] as [$tileUrl, $tileOptions]) {
@@ -127,8 +141,11 @@ class OsmController extends ActionController
             'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
             'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon()),
         ], $markers);
+        $group = $clusterMarkers
+            ? 'new L.MarkerClusterGroup({clusterLabel: function(cluster) { return ' . $this->encode($this->translate('map.label.cluster')) . '.replace("%s", cluster.getChildCount()); }})'
+            : 'new L.featureGroup([])';
         $leafletScript .= '
-            let group_' . $cUid . ' = new L.featureGroup([]);
+            let group_' . $cUid . ' = ' . $group . ';
             ' . $mapMarkers . ' = [];
             for (const marker of ' . $this->encode($markersData) . ') {
                 let LeafIcon = L.Icon.extend({ options: { shadowUrl: marker.shadow, iconSize: [25, 41], shadowSize: [60, 74], iconAnchor: [12, 41], shadowAnchor: [31, 51], popupAnchor: [0, -40] } });
@@ -163,11 +180,14 @@ class OsmController extends ActionController
 
         // Add external caption menu
         if ($displayCaptionMenu) {
+            // A marker inside a cluster has to be revealed before its popup can be opened
+            $showMarker = $clusterMarkers
+                ? 'group_' . $cUid . '.zoomToShowLayer(' . $mapMarkers . '[index], function() { ' . $mapMarkers . '[index].openPopup(); });'
+                : $mapMarkers . '[index].openPopup(); ' . $map . '.setView(' . $mapMarkers . '[index].getLatLng());';
             $leafletScript .= '
                 document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '-"]\').forEach(function(captionLink, index) {
                     captionLink.addEventListener("click", function() {
-                        ' . $mapMarkers . '[index].openPopup();
-                        ' . $map . '.setView(' . $mapMarkers . '[index].getLatLng());
+                        ' . $showMarker . '
                         this.blur();
                     });
                 });
@@ -193,7 +213,7 @@ class OsmController extends ActionController
     /**
      * Loads Leaflet and its plugins, from a CDN or from the extension
      */
-    private function addAssets(bool $fullScreen, bool $miniMap, bool $captionMenu): void
+    private function addAssets(bool $fullScreen, bool $miniMap, bool $captionMenu, bool $clusterMarkers, bool $gestureHandling): void
     {
         $useCdn = !empty($this->extensionConfiguration->get('rt_simpleosm')['useCdn']);
         $compress = !$useCdn;
@@ -235,6 +255,34 @@ class OsmController extends ActionController
             $this->pageRenderer->addJsFooterLibrary(
                 'leafletMiniMapJS',
                 $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js' : self::JS_PATH . 'Control.MiniMap.min.js',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+        }
+
+        if ($clusterMarkers) {
+            $this->pageRenderer->addCssFile(
+                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/2.0.0/MarkerCluster.Default.min.css' : self::CSS_PATH . 'MarkerCluster.min.css',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+            $this->pageRenderer->addJsFooterLibrary(
+                'leafletMarkerClusterJS',
+                $useCdn ? 'https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/2.0.0/leaflet.markercluster-global.min.js' : self::JS_PATH . 'leaflet.markercluster.min.js',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+        }
+
+        if ($gestureHandling) {
+            $this->pageRenderer->addCssFile(
+                $useCdn ? 'https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.css' : self::CSS_PATH . 'leaflet-gesture-handling.min.css',
+                compress: $compress,
+                excludeFromConcatenation: true
+            );
+            $this->pageRenderer->addJsFooterLibrary(
+                'leafletGestureHandlingJS',
+                $useCdn ? 'https://cdn.jsdelivr.net/npm/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js' : self::JS_PATH . 'leaflet-gesture-handling.min.js',
                 compress: $compress,
                 excludeFromConcatenation: true
             );

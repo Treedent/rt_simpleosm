@@ -251,6 +251,22 @@
 				<source>Yellow pin</source>
 				<target>Perno giallo</target>
 			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.clusterMarkers">
+				<source>Group nearby markers</source>
+				<target>Raggruppa i marcatori vicini</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.clusterMarkers.description">
+				<source>Markers close to each other are replaced by their number, until the visitor zooms in. Useful for maps with many markers.</source>
+				<target>I marcatori vicini tra loro sono sostituiti dal loro numero, finché il visitatore non ingrandisce la mappa. Utile per le mappe con molti marcatori.</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.gestureHandling">
+				<source>Do not block page scrolling</source>
+				<target>Non bloccare lo scorrimento della pagina</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.gestureHandling.description">
+				<source>The mouse wheel and one finger scroll the page. The map is zoomed with Ctrl (or ⌘) + mouse wheel and moved with two fingers. Replaces the option "zoom on mouse wheel scroll".</source>
+				<target>La rotellina e un solo dito scorrono la pagina. La mappa si ingrandisce con Ctrl (o ⌘) + rotellina e si sposta con due dita. Sostituisce l'opzione di zoom con la rotellina.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

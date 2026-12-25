@@ -59,7 +59,9 @@ you will have to configure the desired map by specifing:
     - The map popup options,
     - The map zoom, mouse and fullscreen options,
     - The navigational mini map display,
-    - The external caption menu display.
+    - The external caption menu display,
+    - The grouping of nearby markers,
+    - The page scrolling: the map does not block it, the visitor zooms with Ctrl (or ⌘) + wheel and moves the map with two fingers.
 
 
 .. figure:: ../Images/UserManual/be_insert_plugin.png
