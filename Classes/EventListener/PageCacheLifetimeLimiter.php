@@ -16,6 +16,7 @@ namespace SYRADEV\RtSimpleosm\EventListener;
  ***/
 
 use SYRADEV\RtSimpleosm\Service\PageCacheLifetime;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Frontend\Event\ModifyCacheLifetimeForPageEvent;
 
 /**
@@ -23,13 +24,17 @@ use TYPO3\CMS\Frontend\Event\ModifyCacheLifetimeForPageEvent;
  */
 final class PageCacheLifetimeLimiter
 {
-    public function __construct(private readonly PageCacheLifetime $pageCacheLifetime) {}
+    public function __construct(
+        private readonly PageCacheLifetime $pageCacheLifetime,
+        private readonly Context $context
+    ) {}
 
     public function __invoke(ModifyCacheLifetimeForPageEvent $event): void
     {
         $nextChange = $this->pageCacheLifetime->release();
         if ($nextChange !== null) {
-            $event->setCacheLifetime(min($event->getCacheLifetime(), max(1, $nextChange - (int)$GLOBALS['EXEC_TIME'])));
+            $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
+            $event->setCacheLifetime(min($event->getCacheLifetime(), max(1, $nextChange - $now)));
         }
     }
 }

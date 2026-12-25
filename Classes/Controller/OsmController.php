@@ -24,6 +24,7 @@ use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use SYRADEV\RtSimpleosm\Utility\TileProviders;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -69,6 +70,7 @@ class OsmController extends ActionController
         protected readonly ExtensionConfiguration $extensionConfiguration,
         protected readonly PageCacheLifetime $pageCacheLifetime,
         protected readonly MapCounter $mapCounter,
+        protected readonly Context $context
     ) {}
 
     /**
@@ -85,7 +87,7 @@ class OsmController extends ActionController
         $this->request->getAttribute('frontend.controller')?->addCacheTags([OsmRepository::MAP_TABLE, OsmRepository::TT_ADDRESS_TABLE]);
 
         $selection = (string)($this->settings['MapRecord'] ?? '');
-        $nextChange = $this->osmRepository->findNextVisibilityChange($selection, (int)$GLOBALS['SIM_ACCESS_TIME']);
+        $nextChange = $this->osmRepository->findNextVisibilityChange($selection, (int)$this->context->getPropertyFromAspect('date', 'accessTime'));
         if ($nextChange !== null) {
             $this->pageCacheLifetime->limitTo($nextChange);
         }
