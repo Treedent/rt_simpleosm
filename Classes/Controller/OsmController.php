@@ -189,7 +189,7 @@ class OsmController extends ActionController
         $markersData = array_map(fn(Osm $marker): array => [
             'latlng' => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()),
             'popup' => $this->getPopupContent($marker, $popupOptions),
-            'title' => $marker->getTitle(),
+            'title' => $this->getLabel($marker),
             'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
             'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon()),
         ], $markers);
@@ -202,8 +202,10 @@ class OsmController extends ActionController
             for (const marker of ' . $this->encode($markersData) . ') {
                 let LeafIcon = L.Icon.extend({ options: { shadowUrl: marker.shadow, iconSize: [25, 41], shadowSize: [60, 74], iconAnchor: [12, 41], shadowAnchor: [31, 51], popupAnchor: [0, -40] } });
                 let customMarker = new LeafIcon({iconUrl: marker.icon});
-                let mapMarker = new L.marker(marker.latlng, {icon: customMarker, alt: marker.title' . ($popupOptions > 1 ? '' : ', interactive: false, keyboard: false') . '});
-                ' . ($popupOptions > 1 ? 'mapMarker.bindPopup(marker.popup);' : '') . '
+                let mapMarker = new L.marker(marker.latlng, {icon: customMarker, alt: marker.title, interactive: marker.popup !== "", keyboard: marker.popup !== ""});
+                if (marker.popup !== "") {
+                    mapMarker.bindPopup(marker.popup);
+                }
                 group_' . $cUid . '.addLayer(mapMarker);
                 ' . $mapMarkers . '.push(mapMarker);
             }
@@ -237,7 +239,8 @@ class OsmController extends ActionController
                 ? 'group_' . $cUid . '.zoomToShowLayer(' . $mapMarkers . '[index], function() { ' . $mapMarkers . '[index].openPopup(); });'
                 : $mapMarkers . '[index].openPopup(); ' . $map . '.setView(' . $mapMarkers . '[index].getLatLng());';
             $leafletScript .= '
-                document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '-"]\').forEach(function(captionLink, index) {
+                document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '-"]\').forEach(function(captionLink) {
+                    const index = Number(captionLink.id.split("-").pop());
                     captionLink.addEventListener("click", function() {
                         ' . $showMarker . '
                     });
@@ -246,11 +249,12 @@ class OsmController extends ActionController
             $this->view->assignMultiple([
                 'displayCaptionMenu' => '1',
                 'popupOptions' => $popupOptions,
-                'markersMenuItems' => array_map(static fn(Osm $marker, int $index): array => [
+                // A marker without title and address has nothing to show in the menu
+                'markersMenuItems' => array_filter(array_map(fn(Osm $marker, int $index): array => [
                     'muid' => 'mapMarker-' . $cUid . '-' . $index,
                     'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
-                    'title' => $marker->getTitle(),
-                ], $markers, array_keys($markers)),
+                    'title' => $this->getLabel($marker),
+                ], $markers, array_keys($markers)), static fn(array $item): bool => $item['title'] !== ''),
             ]);
         }
 
@@ -313,12 +317,23 @@ class OsmController extends ActionController
         if ($popupOptions < 2) {
             return '';
         }
-        $popupContent = htmlspecialchars($marker->getTitle());
+        $parts = [trim($marker->getTitle())];
         if ($popupOptions === 3) {
-            $popupContent .= '<br />' . nl2br(htmlspecialchars($marker->getAddress()));
+            $parts[] = trim($marker->getAddress());
         }
+        $parts = array_filter($parts, static fn(string $part): bool => $part !== '');
 
-        return trim(str_replace(["\n", "\r"], '', $popupContent));
+        return str_replace(["\n", "\r"], '', nl2br(htmlspecialchars(implode("\n", $parts))));
+    }
+
+    /**
+     * Title of a marker, or its address on one line
+     */
+    private function getLabel(Osm $marker): string
+    {
+        $title = trim($marker->getTitle());
+
+        return $title !== '' ? $title : (string)preg_replace('/\s*\R\s*/', ', ', trim($marker->getAddress()));
     }
 
     /**
