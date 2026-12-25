@@ -342,7 +342,12 @@ class OsmController extends ActionController
     {
         $value = trim((string)preg_replace('#[^\w\s.,%()+*/-]#', '', (string)($this->settings[$setting] ?? '')));
 
-        return $value === '' ? $default : $value;
+        if ($value === '') {
+            return $default;
+        }
+
+        // A number without unit is not valid in CSS
+        return is_numeric($value) ? $value . 'px' : $value;
     }
 
     private function encode(mixed $data): string
