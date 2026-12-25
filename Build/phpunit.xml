@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- Unit tests need no database. Functional tests: set typo3DatabaseDriver=pdo_sqlite or the typo3Database* variables. -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+         cacheResult="false" colors="true" failOnRisky="true" failOnWarning="true">
+    <testsuites>
+        <testsuite name="unit"><directory>../Tests/Unit</directory></testsuite>
+        <testsuite name="functional"><directory>../Tests/Functional</directory></testsuite>
+    </testsuites>
+    <php>
+        <const name="TYPO3_TESTING_FUNCTIONAL_REMOVE_ERROR_HANDLER" value="true"/>
+        <env name="TYPO3_CONTEXT" value="Testing"/>
+    </php>
+</phpunit>
