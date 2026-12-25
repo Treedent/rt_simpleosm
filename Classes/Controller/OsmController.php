@@ -18,6 +18,7 @@ namespace SYRADEV\RtSimpleosm\Controller;
 use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
+use SYRADEV\RtSimpleosm\Service\MapCounter;
 use SYRADEV\RtSimpleosm\Service\PageCacheLifetime;
 use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
@@ -66,7 +67,8 @@ class OsmController extends ActionController
         protected readonly OsmRepository $osmRepository,
         protected readonly PageRenderer $pageRenderer,
         protected readonly ExtensionConfiguration $extensionConfiguration,
-        protected readonly PageCacheLifetime $pageCacheLifetime
+        protected readonly PageCacheLifetime $pageCacheLifetime,
+        protected readonly MapCounter $mapCounter,
     ) {}
 
     /**
@@ -329,8 +331,7 @@ class OsmController extends ActionController
         if ($frontendController === null) {
             return (string)$uid;
         }
-        $count = ($frontendController->register['rtSimpleosmMaps'][$uid] ?? 0) + 1;
-        $frontendController->register['rtSimpleosmMaps'][$uid] = $count;
+        $count = $this->mapCounter->count($frontendController, $uid);
 
         return $uid . ($count > 1 ? '_' . $count : '');
     }
