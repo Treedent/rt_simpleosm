@@ -59,6 +59,10 @@
 				<source>Use ⌘ + scroll to zoom the map</source>
 				<target>Zoomen Sie die Karte mit ⌘ + Scrollen</target>
 			</trans-unit>
+			<trans-unit id="map.label.close">
+				<source>Close</source>
+				<target>Schließen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

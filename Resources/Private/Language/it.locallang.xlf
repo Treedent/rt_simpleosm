@@ -59,6 +59,10 @@
 				<source>Use ⌘ + scroll to zoom the map</source>
 				<target>Usa ⌘ + scorrimento per ingrandire la mappa</target>
 			</trans-unit>
+			<trans-unit id="map.label.close">
+				<source>Close</source>
+				<target>Chiudi</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

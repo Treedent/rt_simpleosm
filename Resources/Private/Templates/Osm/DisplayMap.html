@@ -4,7 +4,7 @@
         <f:if condition="{noValidMapRecordSelected}">
             <f:then>
                 <div class="osmalert">
-                    <span class="closebtn" onclick="this.parentElement.style.display='none';">&times;</span>
+                    <button type="button" class="closebtn" aria-label="{f:translate(key: 'map.label.close')}">&times;</button>
                     <f:format.raw><f:translate key="map.label.noValidMapRecordSelected"/></f:format.raw>
                 </div>
             </f:then>
@@ -17,10 +17,10 @@
                                 <ul class="mapCaptionMenu">
                                     <f:for each="{markersMenuItems}" as="markersMenuItem">
                                         <li>
-                                            <img class="markerIcon" src="{markersMenuItem.icon}" alt="Marker">&nbsp;
+                                            <img class="markerIcon" src="{markersMenuItem.icon}" alt="">&nbsp;
                                             <f:if condition="{popupOptions} > 1">
                                                 <f:then>
-                                                    <span class="link" id="{markersMenuItem.muid}">{markersMenuItem.title}</span>
+                                                    <button type="button" class="link" id="{markersMenuItem.muid}">{markersMenuItem.title}</button>
                                                 </f:then>
                                                 <f:else>
                                                     <span>{markersMenuItem.title}</span>

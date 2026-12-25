@@ -87,6 +87,11 @@ class OsmController extends ActionController
         ));
         if ($markers === []) {
             $this->pageRenderer->addCssFile(self::CSS_PATH . 'osmalert.css');
+            $this->pageRenderer->addJsFooterInlineCode(
+                'rtSimpleosmAlert',
+                'document.querySelectorAll(".osmalert .closebtn").forEach(function(button) { button.addEventListener("click", function() { button.parentElement.remove(); }); });',
+                useNonce: true
+            );
             $this->view->assign('noValidMapRecordSelected', true);
 
             return $this->htmlResponse();

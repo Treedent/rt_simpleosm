@@ -10,11 +10,19 @@ ul.mapCaptionMenu {
 ul.mapCaptionMenu li {
     line-height: 30px
 }
-ul.mapCaptionMenu li span.link {
+ul.mapCaptionMenu li .link {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     text-decoration: none;
     cursor:pointer
 }
-ul.mapCaptionMenu li span.link:hover {
+ul.mapCaptionMenu li .link:hover,
+ul.mapCaptionMenu li .link:focus-visible {
     text-decoration: underline
 }
 img.markerIcon {

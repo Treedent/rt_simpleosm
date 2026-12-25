@@ -5,6 +5,9 @@
     margin-bottom: 15px;
 }
 .closebtn {
+    padding: 0;
+    border: 0;
+    background: none;
     margin-left: 15px;
     color: white;
     font-weight: bold;
