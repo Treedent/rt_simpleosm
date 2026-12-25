@@ -26,6 +26,8 @@ use TYPO3\CMS\Core\Http\RequestFactory;
  */
 final class GeocodingService
 {
+    /** Used when the option is not stored yet (extension updated). An empty option disables the service. */
+    private const DEFAULT_SERVICE_URL = 'https://photon.komoot.io/api/?limit=5&q={address}';
     private const PLACEHOLDER = '{address}';
     private const MAX_RESULTS = 5;
     private const USER_AGENT = 'TYPO3 rt_simpleosm (+https://github.com/Treedent/rt_simpleosm)';
@@ -87,7 +89,7 @@ final class GeocodingService
 
     private function getServiceUrl(): string
     {
-        return trim((string)($this->extensionConfiguration->get('rt_simpleosm')['geocodingServiceUrl'] ?? ''));
+        return trim((string)($this->extensionConfiguration->get('rt_simpleosm')['geocodingServiceUrl'] ?? self::DEFAULT_SERVICE_URL));
     }
 
     private function normalizeAddress(string $address): string
@@ -111,8 +113,8 @@ final class GeocodingService
                 continue;
             }
             $results[] = [
-                'latitude' => (string)$latitude,
-                'longitude' => (string)$longitude,
+                'latitude' => $this->format((float)$latitude),
+                'longitude' => $this->format((float)$longitude),
                 'label' => $this->getLabel($place['properties'] ?? $place),
             ];
             if (count($results) === self::MAX_RESULTS) {
@@ -121,6 +123,14 @@ final class GeocodingService
         }
 
         return $results;
+    }
+
+    /**
+     * Seven decimals are about one centimetre. A cast to string can give an exponent (-5.15E-5).
+     */
+    private function format(float $coordinate): string
+    {
+        return rtrim(rtrim(number_format($coordinate, 7, '.', ''), '0'), '.');
     }
 
     private function getLabel(array $properties): string
