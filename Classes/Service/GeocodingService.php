@@ -15,6 +15,7 @@ namespace SYRADEV\RtSimpleosm\Service;
  *
  ***/
 
+use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\RequestFactory;
 
@@ -101,8 +102,13 @@ final class GeocodingService
 
     private function parse(array $data): array
     {
+        $places = $data['features'] ?? $data;
+        if (!is_array($places)) {
+            throw new \RuntimeException('The geocoding service gave an unexpected answer', 1798110005);
+        }
+
         $results = [];
-        foreach ($data['features'] ?? $data as $place) {
+        foreach ($places as $place) {
             if (!is_array($place)) {
                 continue;
             }
@@ -112,10 +118,16 @@ final class GeocodingService
             if (!is_numeric($latitude) || !is_numeric($longitude)) {
                 continue;
             }
+            $latitude = $this->format((float)$latitude);
+            $longitude = $this->format((float)$longitude);
+            if (Coordinates::parse($latitude, $longitude) === null) {
+                continue;
+            }
+            $properties = $place['properties'] ?? $place;
             $results[] = [
-                'latitude' => $this->format((float)$latitude),
-                'longitude' => $this->format((float)$longitude),
-                'label' => $this->getLabel($place['properties'] ?? $place),
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+                'label' => is_array($properties) ? $this->getLabel($properties) : '',
             ];
             if (count($results) === self::MAX_RESULTS) {
                 break;
@@ -135,14 +147,16 @@ final class GeocodingService
 
     private function getLabel(array $properties): string
     {
-        if (!empty($properties['display_name'])) {
-            return (string)$properties['display_name'];
+        // A service can give a list, of names in several languages for example
+        $text = static fn(string $name): string => is_scalar($properties[$name] ?? null) ? trim((string)$properties[$name]) : '';
+        if ($text('display_name') !== '') {
+            return $text('display_name');
         }
         $parts = [
-            $properties['name'] ?? '',
-            trim(($properties['housenumber'] ?? '') . ' ' . ($properties['street'] ?? '')),
-            trim(($properties['postcode'] ?? '') . ' ' . ($properties['city'] ?? '')),
-            $properties['country'] ?? '',
+            $text('name'),
+            trim($text('housenumber') . ' ' . $text('street')),
+            trim($text('postcode') . ' ' . $text('city')),
+            $text('country'),
         ];
 
         return implode(', ', array_unique(array_filter($parts, static fn(string $part): bool => $part !== '')));

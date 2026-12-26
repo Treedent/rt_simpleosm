@@ -59,6 +59,7 @@ ChangeLog
     - The coordinates and the icon of a map record also apply to its translations. A different position or icon in an existing translation is replaced the next time the original record is saved.
     - A malformed map size, such as a missing bracket, is replaced by the default size.
     - The maps of openstreetmap.org also work on websites with a strict Referrer-Policy.
+    - Unusual answers of a geocoding service no longer cause an error.
     - Removed the TypoScript constant persistence.storagePid, which had no effect.
 
     Update note from version 4.X :
