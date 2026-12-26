@@ -139,6 +139,21 @@ final class DisplayMapTest extends FunctionalTestCase
         self::assertMatchesRegularExpression('/#map_5\s*\{\s*width:\s*80%;\s*height:\s*350px;/', $this->render());
     }
 
+    public static function malformedSizes(): array
+    {
+        return ['open bracket' => ['calc(100% - 20px'], 'wrong order' => [')100%('], 'open comment' => ['100% /*']];
+    }
+
+    #[Test]
+    #[DataProvider('malformedSizes')]
+    public function malformedSizeIsReplacedByTheDefault(string $size): void
+    {
+        $this->insertMarker(['uid' => 1]);
+        $this->insertPlugin(5, ['MapWidth' => $size, 'MapHeight' => 'calc(50vh - (2 * 10px))']);
+
+        self::assertMatchesRegularExpression('/#map_5\s*\{\s*width:\s*100%;\s*height:\s*calc\(50vh - \(2 \* 10px\)\);/', $this->render());
+    }
+
     #[Test]
     public function missingMarkersAreOnlyReportedToBackendUsers(): void
     {

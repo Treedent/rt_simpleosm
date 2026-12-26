@@ -401,7 +401,9 @@ class OsmController extends ActionController
     {
         $value = trim((string)preg_replace('#[^\w\s.,%()+*/-]#', '', (string)($this->settings[$setting] ?? '')));
 
-        if ($value === '') {
+        // An open comment or bracket would also swallow the rules that follow
+        $isClosed = preg_match('#^((?:[^()]|\((?1)\))*)$#', $value) === 1 && !str_contains($value, '/*') && !str_contains($value, '*/');
+        if ($value === '' || !$isClosed) {
             return $default;
         }
 

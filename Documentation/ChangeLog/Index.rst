@@ -57,6 +57,7 @@ ChangeLog
     - Bug correction : a map in a closed tab or accordion shows all its markers when it is opened. Maps adapt when the size of their column changes.
     - The "no valid map record" message is only displayed to users logged in to the backend.
     - The coordinates and the icon of a map record also apply to its translations. A different position or icon in an existing translation is replaced the next time the original record is saved.
+    - A malformed map size, such as a missing bracket, is replaced by the default size.
     - Removed the TypoScript constant persistence.storagePid, which had no effect.
 
     Update note from version 4.X :
