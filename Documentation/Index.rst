@@ -1,60 +1,40 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
+..  _start:
 
-.. include:: Includes.txt
-
-.. _start:
-
-=============================================================
+====================
 Simple OpenStreetMap
-=============================================================
+====================
 
-.. only:: html
+:Extension key:
+    rt_simpleosm
 
-	:Classification:
-		rt_simpleosm
+:Package name:
+    syradev/rt_simpleosm
 
-	:Version:
-		|release|
+:Version:
+    |release|
 
-	:Language:
-		en
+:Language:
+    en
 
-	:Description:
-		Insert a simple OpenStreetMap. No API key required!
+:Author:
+    Regis TEDONE <regis.tedone@gmail.com>
 
-	:Keywords:
-		OpenStreetMap,leaflet,fullscreen,minimap,open,street,map
+:License:
+    This document is published under the
+    `Open Content License <http://www.opencontent.org/opl.shtml>`__.
 
-	:Copyright:
-		2021
+----
 
-	:Author:
-		Regis TEDONE
+Insert OpenStreetMap maps into TYPO3 pages. No API key required.
 
-	:Email:
-		regis.tedone@gmail.com
+----
 
-	:License:
-		This document is published under the Open Content License
-		available from http://www.opencontent.org/opl.shtml
+..  toctree::
+    :maxdepth: 2
+    :titlesonly:
 
-	:Rendered:
-		|today|
-
-	The content of this document is related to TYPO3,
-	a GNU/GPL CMS/Framework available from `www.typo3.org <http://www.typo3.org/>`_.
-
-	**Table of Contents**
-
-.. toctree::
-	:maxdepth: 3
-	:titlesonly:
-
-	Introduction/Index
-	User/Index
-	Administrator/Index
-	ChangeLog/Index
-	Links
+    Introduction/Index
+    User/Index
+    Administrator/Index
+    ChangeLog/Index
+    Links

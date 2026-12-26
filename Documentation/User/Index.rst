@@ -1,161 +1,126 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
+..  _user-manual:
+
+===========
+For editors
+===========
+
+A map needs at least one record with a position, and a content element that displays it.
+
+..  _user-record:
+
+Create a map record
+===================
+
+#.  In the :guilabel:`List` module, choose any page or folder and create a record of the type :guilabel:`Osm`.
+#.  Type a title and an address.
+#.  Click on :guilabel:`Get coordinates from the address`. The latitude and the longitude are filled in.
+    If several places match, choose the right one in the list below the button.
+#.  Choose a marker icon and save.
+
+You can also type the coordinates by hand, with a dot or a comma (46.1996). Coordinates that do not exist are refused.
+
+A record can be hidden, or displayed between two dates only. In a translation, the title and address can be translated;
+the position and the icon are those of the original record.
+
+..  _user-plugin:
+
+Insert the map
+==============
+
+#.  In the :guilabel:`Page` module, add the content element :guilabel:`Simple OpenStreetMap` from the tab :guilabel:`Plugins`.
+#.  In the tab :guilabel:`Map selection`, select one or more records. The caption menu lists them in this order.
+#.  Set the :ref:`style <user-style>` and the :ref:`options <user-options>`.
+
+..  _user-style:
+
+Style
+=====
+
+..  list-table::
+    :header-rows: 1
+
+    *   -   Field
+        -   Default
+        -   Description
+    *   -   Map style
+        -   OpenStreetMap Mapnik
+        -   See the pictures below.
+    *   -   Map width
+        -   100%
+        -   A CSS size, such as `80%` or `600px`. A number without unit is in pixels.
+    *   -   Map height
+        -   400px
+        -   A CSS size, such as `400px` or `50vh`.
+    *   -   Map border radius
+        -   2px
+        -   Size of the rounded corners, `0` for none.
+
+..  figure:: /Images/UserManual/map_styles.jpg
+    :alt: The 15 map styles, each with its name and a map of the Eiffel Tower
+
+    The 15 map styles
+
+..  _user-options:
+
+Options
+=======
+
+..  list-table::
+    :header-rows: 1
+
+    *   -   Field
+        -   Default
+        -   Description
+    *   -   Map zoom factor
+        -   16
+        -   From 0 (world) to 18 (buildings). With several markers, the map zooms out as far as needed to show them all.
+    *   -   Map popup options
+        -   Popup with title and address
+        -   What is displayed: no marker, a marker alone, or a marker with a popup.
+    *   -   Zoom on mouse wheel scroll
+        -   off
+        -   The mouse wheel zooms the map instead of scrolling the page.
+    *   -   Display zoom buttons
+        -   on
+        -   Buttons :guilabel:`+` and :guilabel:`-`.
+    *   -   Display fullscreen button
+        -   on
+        -   The map fills the screen of the visitor.
+    *   -   Display navigational mini map
+        -   off
+        -   Overview in the bottom right corner.
+    *   -   Add an external caption menu below the map
+        -   off
+        -   List of the markers. A click opens the popup of the marker.
+    *   -   Group nearby markers
+        -   off
+        -   Markers close to each other are replaced by their number until the visitor zooms in. Useful with many markers.
+    *   -   Do not block page scrolling
+        -   off
+        -   The mouse wheel and one finger scroll the page. The map is zoomed with Ctrl (or ⌘) and the wheel, and moved with
+            two fingers. Replaces the option "Zoom on mouse wheel scroll".
 
-.. include:: ../Includes.txt
+..  _user-tt-address:
 
+Address records (tt_address)
+============================
 
-.. _user-manual:
+If the extension tt_address is installed, its records can be selected like map records. The map uses:
 
-Users Manual
-============
+*   the name or, if it is empty, the first, middle and last name, or the company,
+*   the address, ZIP code, city and country, in the popup,
+*   the latitude and longitude. An address without them is not displayed,
+*   the marker icon, next to the coordinates.
 
-Target group: **Editors**
+..  attention::
 
-To display an OpenStreetMap on your page, you have to follow 2 steps:
+    Type the coordinates of an address record with a dot (46.1996). With a comma, tt_address stores a wrong value.
 
-- **Create a database OSM record for the map with List module**:
+..  _user-missing-map:
 
-you will have to enter for one map
+The map is not displayed
+========================
 
-    - The title,
-    - The address,
-    - The latitude,
-    - The longitude,
-    - A custom marker.
-
-.. tip::
-
-   Click on "Get coordinates from the address" to fill in the latitude and the longitude. If several places match, choose the right one in the list below the button.
-
-   You don't really need to create a Folder page for this. You can store this record in any standard page.
-
-
-
-.. figure:: ../Images/UserManual/be_insert_map_record.png
-   :width: 297px
-   :alt: Insert an OSM record
-
-   Inserting a new OSM record.
-
-
-.. figure:: ../Images/UserManual/be_enter_map_infos.png
-   :width: 711px
-   :alt: Configure an OSM record
-
-   Configuring an OSM record.
-
-
-
-- **Insert the simple OpenStreetMap plugin with Page module**:
-
-you will have to configure the desired map by specifing:
-
-    - A header for the plugin,
-    - The OSM record or tt_address record for the desired map,
-    - The map style, width, height and border radius,
-    - The map zoom factor,
-    - The map popup options,
-    - The map zoom, mouse and fullscreen options,
-    - The navigational mini map display,
-    - The external caption menu display,
-    - The grouping of nearby markers,
-    - The page scrolling: the map does not block it, the visitor zooms with Ctrl (or ⌘) + wheel and moves the map with two fingers.
-
-
-.. figure:: ../Images/UserManual/be_insert_plugin.png
-   :width: 819px
-   :alt: Insert an OSM plugin
-
-   Inserting an OSM plugin.
-
-
-
-.. figure:: ../Images/UserManual/be_select_map.png
-   :width: 552px
-   :alt: Select a map record
-
-   OSM plugin: selecting an Osm record or a tt_address record.
-
-
-**Address records (tt_address)** can be selected if the extension tt_address is installed. The map uses these fields:
-
-    - The name. If it is empty: first name, middle name and last name, or the company,
-    - The address, ZIP code, city and country, for the popup with title and address,
-    - The latitude and longitude. An address without them is not displayed on the map,
-    - The marker icon, next to the coordinates.
-
-Type the coordinates of an address with a dot (46.1996). With a comma, tt_address stores a wrong value. Map records accept both.
-
-
-
-.. figure:: ../Images/UserManual/be_select_style.png
-   :width: 712px
-   :alt: Select a map style, width, height and border radius
-
-   OSM plugin: selecting a map style, width, height and border radius.
-
-
-
-.. figure:: ../Images/UserManual/be_other_options.png
-   :width: 684px
-   :alt: Configure map options
-
-   OSM plugin: Configuring map options.
-
-
-
-.. figure:: ../Images/UserManual/be_plugin.png
-   :width: 497px
-   :alt: OSM Plugin appearance in Page module
-
-   OSM plugin: Appearance in Page module.
-
-
-
-.. figure:: ../Images/UserManual/fe_caption_menu.png
-   :width: 838px
-   :alt: OSM Plugin rendering with navigational mini map and external caption menu
-
-   OSM plugin: Rendering with navigational mini map and external caption menu.
-
-
-
-.. figure:: ../Images/UserManual/fe_bandw.png
-   :width: 815px
-   :alt: OSM Plugin rendering with black and white provider
-
-   OSM plugin: Frontend rendering with black and white provider.
-
-
-
-.. figure:: ../Images/UserManual/fe_watercolor.png
-   :width: 815px
-   :alt: OSM Plugin rendering with Stamen Design watercolor provider
-
-   OSM plugin: Frontend rendering with Stamen Design watercolor provider.
-
-
-
-.. figure:: ../Images/UserManual/fe_esri_imagery.png
-   :width: 945px
-   :alt: OSM Plugin rendering with ESRI Imagery + labels provider
-
-   OSM plugin: Frontend rendering with ESRI Imagery + labels provider.
-
-
-
-.. figure:: ../Images/UserManual/fe_terrain.png
-   :width: 815px
-   :alt: OSM Plugin rendering with terrain provider
-
-   OSM plugin: Frontend rendering with terrain provider.
-
-
-
-.. figure:: ../Images/UserManual/fe_mtb_map.png
-   :width: 815px
-   :alt: OSM Plugin rendering with MTB map (Europe only) provider
-
-   OSM plugin: Frontend rendering with MTB map (Europe only) provider.
+If none of the selected records can be displayed, visitors see nothing. A message appears in the :guilabel:`Page` module,
+and on the website if you are logged in to the backend. Check that the records are not hidden, expired or deleted,
+and that they have a latitude and a longitude.

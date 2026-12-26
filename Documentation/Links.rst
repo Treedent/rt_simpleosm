@@ -1,24 +1,17 @@
-.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
+..  _links:
 
-.. include:: Includes.txt
-
-
-.. _links:
-
+=====
 Links
------
+=====
 
-:TER:
-	https://typo3.org/extensions/repository/view/rt_simpleosm
+TYPO3 Extension Repository
+    https://extensions.typo3.org/extension/rt_simpleosm
 
-:Bug Tracker:
-	https://github.com/Treedent/rt_simpleosm/issues
+Issues
+    https://github.com/Treedent/rt_simpleosm/issues
 
-:Git Repository:
-	https://github.com/Treedent/rt_simpleosm
+Git repository
+    https://github.com/Treedent/rt_simpleosm
 
-:Contact:
-	`@<Regis TEDONE> <https://twitter.com/RegisTEDONE>`__
+Contact
+    `Regis TEDONE <https://twitter.com/RegisTEDONE>`__

@@ -1,60 +1,44 @@
-﻿.. ==================================================
-.. FOR YOUR INFORMATION
-.. --------------------------------------------------
-.. -*- coding: utf-8 -*- with BOM.
+..  _introduction:
 
-.. include:: ../Includes.txt
-
-
-.. _introduction:
-
+============
 Introduction
 ============
 
-
-.. _what-it-does:
+..  _what-it-does:
 
 What does it do?
-----------------
+================
 
-This extension gives the ability to TYPO3 editors to insert a simple OpenStreetMaps into a page.
-Some various options are available such as:
+This extension displays OpenStreetMap maps with markers in TYPO3 pages:
 
-    - Map style,
-    - Map width and Height,
-    - Map border radius,
-    - Map zoom buttons,
-    - Map fullscreen button,
-    - Map popup options,
-    - Map zoom factor,
-    - Multiple map custom markers,
-    - Map zoom on mouse wheel scroll,
-    - Mini-map on bottom right corner,
-    - External map caption menu,
-    - Grouping of nearby markers,
-    - Page scrolling not blocked by the map (Ctrl + wheel to zoom, two fingers to move),
-    - Support for tt_address records.
+*   15 map styles that work without API key,
+*   several markers per map, with 19 icons, from map records or tt_address records,
+*   popups with the title and address of the markers,
+*   a button to find the coordinates of an address,
+*   zoom and fullscreen buttons, a mini map and a caption menu below the map,
+*   grouping of nearby markers,
+*   an option to keep the map from blocking page scrolling.
 
-With OpenStreetMap and leaflet map tiles providers included in this extension, you don't need any API key.
+The maps are displayed with `Leaflet <https://leafletjs.com/>`__.
 
-This extension is provided with English, French, German, Dutch, Italian and Spanish translations.
+The labels are in English, French, German, Dutch, Italian and Spanish. Thanks to Michael Lang for the German translation.
 
-Thanks to Michael Lang for German translation.
-
-If you realize that some translations are not faithful, feel free to contact me at:
-`@<Regis TEDONE> <regis.tedone@gmail.com>`__
-
-.. _screenshots:
+..  _screenshots:
 
 Screenshots
------------
+===========
 
-.. figure:: ../Images/Simple_OpenStreetMap.png
-   :width: 750px
-   :alt: Simple OpenStreetMap TYPO3 extension
+..  figure:: /Images/Simple_OpenStreetMap.png
+    :alt: Map with a marker, its popup, the zoom and fullscreen buttons and a mini map
 
+    A map with a popup and a mini map
 
+..  figure:: /Images/UserManual/fe_caption_menu.jpg
+    :alt: Map with seven markers and the list of their titles below
 
-.. figure:: ../Images/syradev.png
-   :width: 120px
-   :alt: Made by SYRADEV
+    Several markers with a caption menu
+
+..  figure:: /Images/UserManual/fe_cluster.jpg
+    :alt: Map with a green circle that contains the number 7
+
+    The same markers, grouped when the visitor zooms out
