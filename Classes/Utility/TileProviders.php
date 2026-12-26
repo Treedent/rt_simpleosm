@@ -25,6 +25,9 @@ final class TileProviders
     /** CSS class of the layers displayed in greyscale */
     public const GREYSCALE_CLASS = 'rt-simpleosm-greyscale';
 
+    /** OpenStreetMap refuses requests that do not name the website, which a strict Referrer-Policy would hide */
+    private const OSM_REFERRER = ['referrerPolicy' => 'strict-origin-when-cross-origin'];
+
     private const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     private const ESRI_TILE = '/MapServer/tile/{z}/{y}/{x}';
 
@@ -45,7 +48,7 @@ final class TileProviders
         return match ($mapStyle) {
             // OpenStreetMap black and white
             1 => self::style(0, 18, [
-                ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', ['attribution' => self::OSM, 'className' => self::GREYSCALE_CLASS]],
+                ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', ['attribution' => self::OSM, 'className' => self::GREYSCALE_CLASS] + self::OSM_REFERRER],
             ]),
             // OpenStreetMap hot
             2 => self::style(1, 18, [
@@ -104,7 +107,7 @@ final class TileProviders
             ]),
             // OpenStreetMap Mapnik
             default => self::style(0, 18, [
-                ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', ['attribution' => self::OSM]],
+                ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', ['attribution' => self::OSM] + self::OSM_REFERRER],
             ]),
         };
     }
