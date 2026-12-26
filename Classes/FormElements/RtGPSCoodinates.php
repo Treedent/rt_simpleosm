@@ -17,7 +17,8 @@ namespace SYRADEV\RtSimpleosm\FormElements;
 
 use SYRADEV\RtSimpleosm\Service\GeocodingService;
 use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
-use TYPO3\CMS\Core\Imaging\Icon;
+use TYPO3\CMS\Core\Imaging\IconFactory;
+use TYPO3\CMS\Core\Imaging\IconSize;
 use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -28,12 +29,16 @@ class RtGPSCoodinates extends AbstractFormElement
 {
     private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.geocoding.';
 
+    public function __construct(
+        private readonly GeocodingService $geocodingService,
+        private readonly IconFactory $iconFactory
+    ) {}
+
     public function render(): array
     {
         $result = $this->initializeResultArray();
 
-        $geocodingService = GeneralUtility::makeInstance(GeocodingService::class);
-        if (!$geocodingService->isConfigured()) {
+        if (!$this->geocodingService->isConfigured()) {
             $result['html'] = '<div class="alert alert-info">' . $this->label('notConfigured') . '</div>';
 
             return $result;
@@ -49,9 +54,9 @@ class RtGPSCoodinates extends AbstractFormElement
 
         $result['html'] = '<div ' . GeneralUtility::implodeAttributes($attributes, true, true) . '>'
             . '<button type="button" class="btn btn-default">'
-            . $this->iconFactory->getIcon('actions-search', Icon::SIZE_SMALL)->render()
+            . $this->iconFactory->getIcon('actions-search', IconSize::SMALL)->render()
             . ' ' . $this->label('button') . '</button>'
-            . '<div class="form-text">' . sprintf($this->label('service'), htmlspecialchars($geocodingService->getServiceHost())) . '</div>'
+            . '<div class="form-text">' . sprintf($this->label('service'), htmlspecialchars($this->geocodingService->getServiceHost())) . '</div>'
             . '<div class="mt-2" role="status" aria-live="polite"></div>'
             . '</div>';
         $result['javaScriptModules'][] = JavaScriptModuleInstruction::create('@syradev/rt-simpleosm/geocoder.js');

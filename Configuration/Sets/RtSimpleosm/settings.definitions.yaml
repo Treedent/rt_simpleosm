@@ -1,0 +1,23 @@
+categories:
+  rtSimpleosm:
+    label: Simple OpenStreetMap
+
+settings:
+  plugin.tx_rtsimpleosm_sosm.view.templateRootPath:
+    label: Path to the Fluid templates
+    description: Folder of your own templates. Files that it does not contain are taken from the extension.
+    category: rtSimpleosm
+    type: string
+    default: 'EXT:rt_simpleosm/Resources/Private/Templates/'
+  plugin.tx_rtsimpleosm_sosm.view.partialRootPath:
+    label: Path to the Fluid partials
+    description: Folder of your own partials. Files that it does not contain are taken from the extension.
+    category: rtSimpleosm
+    type: string
+    default: 'EXT:rt_simpleosm/Resources/Private/Partials/'
+  plugin.tx_rtsimpleosm_sosm.view.layoutRootPath:
+    label: Path to the Fluid layouts
+    description: Folder of your own layouts. Files that it does not contain are taken from the extension.
+    category: rtSimpleosm
+    type: string
+    default: 'EXT:rt_simpleosm/Resources/Private/Layouts/'

@@ -18,38 +18,39 @@ namespace SYRADEV\RtSimpleosm\EventListener;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Service\FlexFormService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\PathUtility;
-use TYPO3\CMS\Fluid\View\StandaloneView;
+use TYPO3\CMS\Core\View\ViewFactoryData;
+use TYPO3\CMS\Core\View\ViewFactoryInterface;
 
 /**
  * Renders the preview of the plugin in the page module
  */
+#[AsEventListener('rt-simpleosm/plugin-preview')]
 final class PluginPreviewRenderer
 {
-    private const TEMPLATE = 'EXT:rt_simpleosm/Resources/Private/Templates/Backend/Rtsimpleosm-Plugin-BackendTemplate.html';
+    private const TEMPLATE_ROOT_PATH = 'EXT:rt_simpleosm/Resources/Private/Templates/';
+    private const TEMPLATE = 'Backend/Rtsimpleosm-Plugin-BackendTemplate';
     private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.';
 
     public function __construct(
         private readonly OsmRepository $osmRepository,
         private readonly FlexFormService $flexFormService,
-        private readonly ExtensionConfiguration $extensionConfiguration
+        private readonly ExtensionConfiguration $extensionConfiguration,
+        private readonly ViewFactoryInterface $viewFactory
     ) {}
 
     public function __invoke(PageContentPreviewRenderingEvent $event): void
     {
-        $record = $event->getRecord();
-        if ($event->getTable() !== 'tt_content'
-            || ($record['CType'] ?? '') !== 'list'
-            || ($record['list_type'] ?? '') !== 'rtsimpleosm_sosm'
-        ) {
+        if ($event->getTable() !== 'tt_content' || $event->getRecordType() !== 'rtsimpleosm_sosm') {
             return;
         }
 
-        $flexForm = (string)($record['pi_flexform'] ?? '');
+        $flexForm = (string)($event->getRecord()['pi_flexform'] ?? '');
         $settings = $flexForm === '' ? [] : ($this->flexFormService->convertFlexFormContentToArray($flexForm)['settings'] ?? []);
         $selection = (string)($settings['MapRecord'] ?? '');
 
@@ -61,8 +62,10 @@ final class PluginPreviewRenderer
             ];
         }
 
-        $view = GeneralUtility::makeInstance(StandaloneView::class);
-        $view->setTemplatePathAndFilename(GeneralUtility::getFileAbsFileName(self::TEMPLATE));
+        $view = $this->viewFactory->create(new ViewFactoryData(
+            templateRootPaths: [self::TEMPLATE_ROOT_PATH],
+            request: $event->getPageLayoutContext()->getCurrentRequest()
+        ));
         $view->assignMultiple([
             'backgroundStyle' => $this->getBackgroundStyle(),
             'hasSelection' => $selection !== '',
@@ -72,7 +75,7 @@ final class PluginPreviewRenderer
             'options' => $this->getOptions($settings),
         ]);
 
-        $event->setPreviewContent($view->render());
+        $event->setPreviewContent($view->render(self::TEMPLATE));
     }
 
     /**

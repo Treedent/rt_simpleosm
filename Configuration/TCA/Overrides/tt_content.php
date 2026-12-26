@@ -7,19 +7,26 @@ use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 defined('TYPO3') or die();
 
-$pluginSignature = ExtensionUtility::registerPlugin(
+$contentType = ExtensionUtility::registerPlugin(
     'RtSimpleosm',
     'Sosm',
-    'Simple OSM',
-    'rt_simpleosm-plugin-sosm'
+    'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.name',
+    'rt_simpleosm-plugin-sosm',
+    'plugins',
+    'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.description'
 );
 
-$GLOBALS['TCA']['tt_content']['types']['list']['subtypes_excludelist'][$pluginSignature] = 'layout,select_key,pages,recursive';
-$GLOBALS['TCA']['tt_content']['types']['list']['subtypes_addlist'][$pluginSignature] = 'pi_flexform';
+ExtensionManagementUtility::addToAllTCAtypes(
+    'tt_content',
+    '--div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:plugin, pi_flexform',
+    $contentType,
+    'after:palette:headers'
+);
 
 ExtensionManagementUtility::addPiFlexFormValue(
-    $pluginSignature,
+    '*',
     ExtensionManagementUtility::isLoaded('tt_address')
         ? 'FILE:EXT:rt_simpleosm/Configuration/FlexForms/flexform_simpleosm_tt_address.xml'
-        : 'FILE:EXT:rt_simpleosm/Configuration/FlexForms/flexform_simpleosm.xml'
+        : 'FILE:EXT:rt_simpleosm/Configuration/FlexForms/flexform_simpleosm.xml',
+    $contentType
 );

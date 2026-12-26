@@ -1,0 +1,4 @@
+name: syradev/rt-simpleosm
+label: Simple OpenStreetMap
+optionalDependencies:
+  - typo3/fluid-styled-content

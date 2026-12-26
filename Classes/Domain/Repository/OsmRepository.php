@@ -80,6 +80,14 @@ class OsmRepository extends Repository
     }
 
     /**
+     * @return list<string> Tables of the selected records
+     */
+    public function getSelectedTables(string $selection): array
+    {
+        return array_values(array_unique(array_column($this->parseSelection($selection), 0)));
+    }
+
+    /**
      * Next time one of the selected records, or one of their translations, appears or disappears
      * because of its start or end time
      */

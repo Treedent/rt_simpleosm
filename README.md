@@ -19,8 +19,11 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 
 | Version | TYPO3 | PHP |
 |---------|-------|-----|
+| 6.x | 13.4 LTS | 8.2 or higher |
 | 5.x | 12.4 LTS | 8.1 or higher |
 | 4.1.2 | 8 to 10 | see that version |
+
+The content element needs the TypoScript object `lib.contentElement`. The system extension Fluid Styled Content (`typo3/cms-fluid-styled-content`) provides it, or your own site package.
 
 tt_address is optional.
 
@@ -31,9 +34,9 @@ composer require syradev/rt_simpleosm
 vendor/bin/typo3 extension:setup
 ```
 
-Then include the static template "Simple OpenStreetMap" in your TypoScript template.
+Then add the site set "Simple OpenStreetMap" to your site, or include the static template of the same name in your TypoScript template.
 
-Updating from version 4? Read the [changelog](CHANGELOG.md) first.
+Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: an upgrade wizard has to be run.
 
 ## Quick start
 

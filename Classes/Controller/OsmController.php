@@ -19,10 +19,10 @@ use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
 use SYRADEV\RtSimpleosm\Service\MapCounter;
-use SYRADEV\RtSimpleosm\Service\PageCacheLifetime;
 use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use SYRADEV\RtSimpleosm\Utility\TileProviders;
+use TYPO3\CMS\Core\Cache\CacheTag;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Page\PageRenderer;
@@ -69,7 +69,6 @@ class OsmController extends ActionController
         protected readonly OsmRepository $osmRepository,
         protected readonly PageRenderer $pageRenderer,
         protected readonly ExtensionConfiguration $extensionConfiguration,
-        protected readonly PageCacheLifetime $pageCacheLifetime,
         protected readonly MapCounter $mapCounter,
         protected readonly Context $context
     ) {}
@@ -84,13 +83,20 @@ class OsmController extends ActionController
             return $this->htmlResponse('');
         }
 
-        // The page is rendered again when a map record is changed, added or translated, wherever it is stored
-        $this->request->getAttribute('frontend.controller')?->addCacheTags([OsmRepository::MAP_TABLE, OsmRepository::TT_ADDRESS_TABLE]);
-
         $selection = (string)($this->settings['MapRecord'] ?? '');
+
+        // The page is rendered again when a record of the selected tables is changed, added or translated, wherever it is stored
+        $cacheDataCollector = $this->request->getAttribute('frontend.cache.collector');
+        $cacheDataCollector?->addCacheTags(
+            ...array_map(static fn(string $table): CacheTag => new CacheTag($table), $this->osmRepository->getSelectedTables($selection))
+        );
+
         $nextChange = $this->osmRepository->findNextVisibilityChange($selection, (int)$this->context->getPropertyFromAspect('date', 'accessTime'));
         if ($nextChange !== null) {
-            $this->pageCacheLifetime->limitTo($nextChange);
+            // Start and end times are compared with the current minute
+            $nextChange = (int)ceil($nextChange / 60) * 60;
+            $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
+            $cacheDataCollector?->restrictMaximumLifetime(max(1, $nextChange - $now));
         }
 
         // Markers without valid coordinates cannot be displayed
@@ -385,11 +391,11 @@ class OsmController extends ActionController
     private function getMapId(): string
     {
         $uid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
-        $frontendController = $this->request->getAttribute('frontend.controller');
-        if ($frontendController === null) {
+        $pageInformation = $this->request->getAttribute('frontend.page.information');
+        if ($pageInformation === null) {
             return (string)$uid;
         }
-        $count = $this->mapCounter->count($frontendController, $uid);
+        $count = $this->mapCounter->count($pageInformation, $uid);
 
         return $uid . ($count > 1 ? '_' . $count : '');
     }

@@ -1,5 +1,34 @@
 # Changelog
 
+## 6.0.0 - unreleased
+
+### Update from version 5
+
+1. Update the extension together with TYPO3 13.4.
+2. Run `vendor/bin/typo3 extension:setup`.
+3. Run the upgrade wizard: `vendor/bin/typo3 upgrade:run rtSimpleosmPluginToContentElement`. Until then, existing maps are not displayed.
+4. Flush the TYPO3 and PHP caches.
+
+Check these points:
+
+- The plugin is now a content element of its own (`CType` = `rtsimpleosm_sosm`) instead of a "General Plugin" (`list_type`). The wizard converts the existing content elements and the permissions of backend user groups. Adapt your own TypoScript, TSconfig or queries that use `list_type`, for example `tt_content.list.20.rtsimpleosm_sosm`.
+- The types of some database columns change, for example `markericon`. `extension:setup` or Maintenance > Analyze Database Structure updates them.
+- Updating from version 4? Follow the notes of version 5.0.0 too.
+
+### Added
+
+- Compatibility with TYPO3 13.4 LTS (PHP 8.2 or higher).
+- Site set `syradev/rt-simpleosm`, with the paths of the templates in the site settings. The static template is still available.
+
+### Changed
+
+- Built on the TYPO3 13 APIs: cache data collector, Fluid views created by the ViewFactory, IconSize enum, database and system columns created from the TCA.
+- A changed address record (tt_address) only clears the cache of the pages whose maps display addresses.
+
+### Removed
+
+- Compatibility with TYPO3 12.4. Use version 5 for it.
+
 ## 5.0.0 - 2026-12-26
 
 ### Update from version 4
