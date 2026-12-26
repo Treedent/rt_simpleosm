@@ -19,7 +19,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 
 | Version | TYPO3 | PHP |
 |---------|-------|-----|
-| 6.x | 13.4 LTS | 8.2 or higher |
+| 6.x | 13.4 LTS (13.4.1 or higher) | 8.2 or higher |
 | 5.x | 12.4 LTS | 8.1 or higher |
 | 4.1.2 | 8 to 10 | see that version |
 

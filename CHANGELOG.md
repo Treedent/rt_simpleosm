@@ -4,7 +4,7 @@
 
 ### Update from version 5
 
-1. Update the extension together with TYPO3 13.4.
+1. Update the extension together with TYPO3 13.4.1 or higher.
 2. Run `vendor/bin/typo3 extension:setup`.
 3. Run the upgrade wizard: `vendor/bin/typo3 upgrade:run rtSimpleosmPluginToContentElement`. Until then, existing maps are not displayed.
 4. Flush the TYPO3 and PHP caches.
@@ -18,7 +18,7 @@ Check these points:
 
 ### Added
 
-- Compatibility with TYPO3 13.4 LTS (PHP 8.2 or higher).
+- Compatibility with TYPO3 13.4 LTS (13.4.1 or higher, PHP 8.2 or higher).
 - Five map styles without API key, 20 in total:
   - ÖPNVKarte: public transport, worldwide
   - TopPlusOpen Light, in colour and in grey: detailed in Europe

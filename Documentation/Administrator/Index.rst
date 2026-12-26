@@ -9,7 +9,7 @@ For administrators
 Installation
 ============
 
-Version 6 needs TYPO3 13.4 LTS and PHP 8.2 or higher. For TYPO3 12.4 LTS, use version 5.
+Version 6 needs TYPO3 13.4 LTS (13.4.1 or higher) and PHP 8.2 or higher. For TYPO3 12.4 LTS, use version 5.
 
 The content element needs the TypoScript object `lib.contentElement`, otherwise the map is not displayed. The system extension
 Fluid Styled Content (`typo3/cms-fluid-styled-content`) provides it: include its site set or its static template. Your own site
