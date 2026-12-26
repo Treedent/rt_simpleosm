@@ -21,7 +21,7 @@ Simple OpenStreetMap
 
 :License:
     This document is published under the
-    `Open Content License <http://www.opencontent.org/opl.shtml>`__.
+    Open Content License.
 
 ----
 
