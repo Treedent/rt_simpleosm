@@ -7,7 +7,9 @@ namespace SYRADEV\RtSimpleosm\Tests\Functional;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend;
+use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
+use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequestContext;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 final class DisplayMapTest extends FunctionalTestCase
@@ -138,6 +140,22 @@ final class DisplayMapTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function missingMarkersAreOnlyReportedToBackendUsers(): void
+    {
+        $this->insert('be_users', ['uid' => 1, 'pid' => 0, 'username' => 'editor', 'admin' => 1]);
+        $this->insertMarker(['uid' => 1, 'hidden' => 1]);
+        $this->insertPlugin(5, []);
+
+        // Visitor and editor share the cached page, whoever comes first
+        foreach ([null, 1, null] as $backendUser) {
+            self::assertSame($backendUser === null ? 0 : 1, substr_count($this->render($backendUser), '<div class="osmalert">'));
+        }
+        $this->get(CacheManager::class)->flushCachesInGroup('pages');
+        self::assertSame(1, substr_count($this->render(1), '<div class="osmalert">'));
+        self::assertSame(0, substr_count($this->render(), '<div class="osmalert">'));
+    }
+
+    #[Test]
     public function pageCacheEndsWhenAMarkerAppears(): void
     {
         $start = (int)ceil((time() + 600) / 60) * 60;
@@ -160,9 +178,11 @@ final class DisplayMapTest extends FunctionalTestCase
         self::assertEqualsWithDelta(time() + 86400, $this->getPageCacheExpiration(), 60);
     }
 
-    private function render(): string
+    private function render(?int $backendUser = null): string
     {
-        return (string)$this->executeFrontendSubRequest(new InternalRequest('https://example.org/'))->getBody();
+        $context = $backendUser === null ? null : (new InternalRequestContext())->withBackendUserId($backendUser)->withWorkspaceId(0);
+
+        return (string)$this->executeFrontendSubRequest(new InternalRequest('https://example.org/'), $context)->getBody();
     }
 
     private function getPageCacheExpiration(): int

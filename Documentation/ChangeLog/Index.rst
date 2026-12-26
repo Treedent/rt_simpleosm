@@ -55,6 +55,7 @@ ChangeLog
     - Address records (tt_address) are displayed with the name of the person, or the company, if their field "name" is empty.
     - Popups have no empty lines. A marker without title is listed with its address in the caption menu.
     - Bug correction : a map in a closed tab or accordion shows all its markers when it is opened. Maps adapt when the size of their column changes.
+    - The "no valid map record" message is only displayed to users logged in to the backend.
     - Removed the TypoScript constant persistence.storagePid, which had no effect.
 
     Update note from version 4.X :

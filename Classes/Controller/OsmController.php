@@ -28,6 +28,7 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
+use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 
 /**
  * OsmController
@@ -98,6 +99,16 @@ class OsmController extends ActionController
             static fn(Osm $marker): bool => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()) !== null
         ));
         if ($markers === []) {
+            $contentObject = $this->request->getAttribute('currentContentObject');
+            if ($contentObject?->getUserObjectType() === ContentObjectRenderer::OBJECTTYPE_USER) {
+                // The page cache is shared with visitors: the plugin is called again, without cache, to show the message to editors only
+                $contentObject->convertToUserIntObject();
+
+                return $this->htmlResponse('');
+            }
+            if (!$this->context->getPropertyFromAspect('backend.user', 'isLoggedIn')) {
+                return $this->htmlResponse('');
+            }
             $this->pageRenderer->addCssFile(self::CSS_PATH . 'osmalert.css');
             $this->pageRenderer->addJsFooterInlineCode(
                 'rtSimpleosmAlert',
