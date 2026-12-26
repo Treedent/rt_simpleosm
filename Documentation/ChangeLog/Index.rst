@@ -54,6 +54,7 @@ ChangeLog
     - Screen readers announce the title of the markers. A map size without unit is in pixels.
     - Address records (tt_address) are displayed with the name of the person, or the company, if their field "name" is empty.
     - Popups have no empty lines. A marker without title is listed with its address in the caption menu.
+    - Bug correction : a map in a closed tab or accordion shows all its markers when it is opened. Maps adapt when the size of their column changes.
     - Removed the TypoScript constant persistence.storagePid, which had no effect.
 
     Update note from version 4.X :

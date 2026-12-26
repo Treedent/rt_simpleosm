@@ -198,6 +198,7 @@ class OsmController extends ActionController
         $group = $clusterMarkers
             ? 'new L.MarkerClusterGroup({clusterLabel: function(cluster) { return ' . $this->encode($this->translate('map.label.cluster')) . '.replace("%s", cluster.getChildCount()); }})'
             : 'new L.featureGroup([])';
+        $fitBounds = $map . '.fitBounds(group_' . $cUid . '.getBounds(), {padding: [25,25], maxZoom: ' . $zoom . ', animate: false})';
         $leafletScript .= '
             let group_' . $cUid . ' = ' . $group . ';
             ' . $mapMarkers . ' = [];
@@ -211,15 +212,44 @@ class OsmController extends ActionController
                 group_' . $cUid . '.addLayer(mapMarker);
                 ' . $mapMarkers . '.push(mapMarker);
             }
-            ' . $map . '.fitBounds(group_' . $cUid . '.getBounds(), {padding: [25,25], maxZoom: ' . $zoom . '})' . ($popupOptions > 0 ? '.addLayer(group_' . $cUid . ')' : '') . ';
+            ' . $fitBounds . ($popupOptions > 0 ? '.addLayer(group_' . $cUid . ')' : '') . ';
         ';
 
         if ($displayMiniMap) {
             [$tileUrl, $tileOptions] = $tileProvider['layers'][0];
             $leafletScript .= '
-                new L.Control.MiniMap(new L.TileLayer(' . $this->encode($tileUrl) . ', ' . $this->encode((object)$tileOptions) . '), {toggleDisplay: true}).addTo(' . $map . ');
+                let miniMap_' . $cUid . ' = new L.Control.MiniMap(new L.TileLayer(' . $this->encode($tileUrl) . ', ' . $this->encode((object)$tileOptions) . '), {toggleDisplay: true}).addTo(' . $map . ');
             ';
         }
+
+        // The map follows the size of its container, which is zero in a closed tab or accordion.
+        // Its markers are centred again until the view is changed, by the visitor for example.
+        $leafletScript .= '
+            {
+                const map = ' . $map . ';
+                let center = map.getCenter();
+                let zoom = map.getZoom();
+                let timer;
+                new ResizeObserver(function() {
+                    clearTimeout(timer);
+                    timer = setTimeout(function() {
+                        const container = map.getContainer();
+                        if (container.clientWidth === 0 || container.clientHeight === 0) {
+                            return;
+                        }
+                        // Leaflet moves the centre by some pixels when it adapts to a new size
+                        const isUnchanged = map.getZoom() === zoom && map.project(center).distanceTo(map.project(map.getCenter())) < 10;
+                        map.invalidateSize(false);
+                        ' . ($displayMiniMap ? 'miniMap_' . $cUid . '._miniMap.invalidateSize(false);' : '') . '
+                        if (isUnchanged) {
+                            ' . $fitBounds . ';
+                            center = map.getCenter();
+                            zoom = map.getZoom();
+                        }
+                    }, 100);
+                }).observe(map.getContainer());
+            }
+        ';
 
         // Add full screen button
         if ($displayFullScreenButton) {
