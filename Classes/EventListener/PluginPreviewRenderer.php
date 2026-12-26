@@ -54,8 +54,9 @@ final class PluginPreviewRenderer
         $settings = $flexForm === '' ? [] : ($this->flexFormService->convertFlexFormContentToArray($flexForm)['settings'] ?? []);
         $selection = (string)($settings['MapRecord'] ?? '');
 
+        $request = $event->getPageLayoutContext()->getCurrentRequest();
         $markers = [];
-        foreach ($this->osmRepository->findBySelection($selection) as $marker) {
+        foreach ($this->osmRepository->findBySelection($selection, $request) as $marker) {
             $markers[] = [
                 'record' => $marker,
                 'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
@@ -64,7 +65,7 @@ final class PluginPreviewRenderer
 
         $view = $this->viewFactory->create(new ViewFactoryData(
             templateRootPaths: [self::TEMPLATE_ROOT_PATH],
-            request: $event->getPageLayoutContext()->getCurrentRequest()
+            request: $request
         ));
         $view->assignMultiple([
             'backgroundStyle' => $this->getBackgroundStyle(),

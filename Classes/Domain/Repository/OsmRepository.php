@@ -4,6 +4,17 @@ declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Domain\Repository;
 
+/***
+ *
+ * This file is part of the "Simple OpenStreetMap" Extension for TYPO3 CMS.
+ *
+ * For the full copyright and license information, please read the
+ * LICENSE.txt file that was distributed with this source code.
+ *
+ *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *
+ ***/
+
 use Psr\Http\Message\ServerRequestInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use TYPO3\CMS\Core\Context\Context;
@@ -20,31 +31,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject;
 use TYPO3\CMS\Extbase\Persistence\Repository;
 
-/***************************************************************
- *
- *  Copyright notice
- *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
- *
- *  All rights reserved
- *
- *  This script is part of the TYPO3 project. The TYPO3 project is
- *  free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 3 of the License, or
- *  (at your option) any later version.
- *
- *  The GNU General Public License can be found at
- *  http://www.gnu.org/copyleft/gpl.html.
- *
- *  This script is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU General Public License for more details.
- *
- *  This copyright notice MUST APPEAR in all copies of the script!
- ***************************************************************/
-
 /**
  * The repository for OpenStreetMaps
  *
@@ -55,18 +41,25 @@ class OsmRepository extends Repository
     public const MAP_TABLE = 'tx_rtsimpleosm_domain_model_osm';
     public const TT_ADDRESS_TABLE = 'tt_address';
 
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly Context $context
+    ) {
+        parent::__construct();
+    }
+
     /**
      * Finds the markers selected in the plugin, a list of "table_uid" values, in the order of the selection.
      * Missing or hidden records are left out.
      *
      * @return list<Osm>
      */
-    public function findBySelection(string $selection): array
+    public function findBySelection(string $selection, ServerRequestInterface $request): array
     {
         $records = $this->parseSelection($selection);
         $found = [
             self::MAP_TABLE => $this->findByUids($this->getUids($records, self::MAP_TABLE)),
-            self::TT_ADDRESS_TABLE => $this->findByTtAddressUids($this->getUids($records, self::TT_ADDRESS_TABLE)),
+            self::TT_ADDRESS_TABLE => $this->findByTtAddressUids($this->getUids($records, self::TT_ADDRESS_TABLE), $request),
         ];
 
         $markers = [];
@@ -103,7 +96,7 @@ class OsmRepository extends Repository
                 if ($uids === [] || $field === '') {
                     continue;
                 }
-                $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable($table);
+                $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
                 $queryBuilder->getRestrictions()
                     ->removeByType(StartTimeRestriction::class)
                     ->removeByType(EndTimeRestriction::class);
@@ -192,18 +185,16 @@ class OsmRepository extends Repository
      * @param list<int> $uids
      * @return array<int, Osm> uid => marker
      */
-    private function findByTtAddressUids(array $uids): array
+    private function findByTtAddressUids(array $uids, ServerRequestInterface $request): array
     {
         if ($uids === []) {
             return [];
         }
 
-        $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)->getQueryBuilderForTable(self::TT_ADDRESS_TABLE);
-        if (($GLOBALS['TYPO3_REQUEST'] ?? null) instanceof ServerRequestInterface
-            && ApplicationType::fromRequest($GLOBALS['TYPO3_REQUEST'])->isFrontend()
-        ) {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TT_ADDRESS_TABLE);
+        if (ApplicationType::fromRequest($request)->isFrontend()) {
             // Adds the access rights of the visitor and the current workspace
-            $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class));
+            $queryBuilder->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class, $this->context));
         }
         $rows = $queryBuilder
             // All fields: the language overlay needs those of the translation handling
@@ -214,14 +205,15 @@ class OsmRepository extends Repository
             ->fetchAllAssociative();
 
         // Same rule as for map records: a record without translation is displayed in the default language
-        $languageAspect = GeneralUtility::makeInstance(Context::class)->getAspect('language');
+        $languageAspect = $this->context->getAspect('language');
         $languageAspect = new LanguageAspect(
             $languageAspect->getId(),
             $languageAspect->getContentId(),
             LanguageAspect::OVERLAYS_MIXED,
             $languageAspect->getFallbackChain()
         );
-        $pageRepository = GeneralUtility::makeInstance(PageRepository::class);
+        // Not injected: its constructor already prepares database queries for the current workspace
+        $pageRepository = GeneralUtility::makeInstance(PageRepository::class, $this->context);
         $markers = [];
         foreach ($rows as $row) {
             $uid = (int)$row['uid'];
@@ -237,7 +229,7 @@ class OsmRepository extends Repository
                 [(string)$row['address'], trim($row['zip'] . ' ' . $row['city']), (string)$row['country']],
                 static fn(string $line): bool => $line !== ''
             );
-            $marker = GeneralUtility::makeInstance(Osm::class);
+            $marker = new Osm();
             $marker->setUid($uid);
             $marker->setTitle($this->getAddressTitle($row));
             $marker->setLatitude((string)$row['latitude']);

@@ -101,7 +101,7 @@ class OsmController extends ActionController
 
         // Markers without valid coordinates cannot be displayed
         $markers = array_values(array_filter(
-            $this->osmRepository->findBySelection($selection),
+            $this->osmRepository->findBySelection($selection, $this->request),
             static fn(Osm $marker): bool => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()) !== null
         ));
         if ($markers === []) {
