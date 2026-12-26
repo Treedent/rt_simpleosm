@@ -147,7 +147,9 @@ class OsmController extends ActionController
             . ' width: ' . $this->sanitizeCssValue('MapWidth', '100%') . ';'
             . ' height: ' . $this->sanitizeCssValue('MapHeight', '400px') . ';'
             . ' border-radius: ' . $this->sanitizeCssValue('BorderRadiusMap', '0') . ';'
-            . ' }',
+            . ' }'
+            // The caption menu is as wide as its map
+            . ' #map_' . $cUid . ' + .mapCaptionMenu { width: ' . $this->sanitizeCssValue('MapWidth', '100%') . '; }',
             true,
             useNonce: true
         );

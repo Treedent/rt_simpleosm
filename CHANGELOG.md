@@ -27,6 +27,7 @@ Check these points:
 
 ### Changed
 
+- New design of the caption menu: as wide as the map, entries in columns, the whole entry can be clicked.
 - Built on the TYPO3 13 APIs: cache data collector, Fluid views created by the ViewFactory, IconSize enum, database and system columns created from the TCA.
 - A changed address record (tt_address) only clears the cache of the pages whose maps display addresses.
 
