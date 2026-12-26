@@ -11,6 +11,8 @@ if (ExtensionManagementUtility::isLoaded('tt_address')) {
     ExtensionManagementUtility::addTCAcolumns('tt_address', [
         'markericon' => [
             'exclude' => false,
+            // Translations have the icon of the original record, like map records
+            'l10n_mode' => 'exclude',
             'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.markerIcon',
             'config' => MarkerIcons::getTcaConfiguration(),
         ],

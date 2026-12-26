@@ -31,6 +31,10 @@ Check these points:
 - Built on the TYPO3 13 APIs: cache data collector, Fluid views created by the ViewFactory, IconSize enum, database and system columns created from the TCA.
 - A changed address record (tt_address) only clears the cache of the pages whose maps display addresses.
 
+### Fixed
+
+- A translated address record (tt_address) has the marker icon of its original record. Existing translations are updated when the original record is saved.
+
 ### Removed
 
 - Compatibility with TYPO3 12.4. Use version 5 for it.
