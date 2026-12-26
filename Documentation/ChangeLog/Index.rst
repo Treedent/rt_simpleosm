@@ -60,6 +60,7 @@ ChangeLog
     - A malformed map size, such as a missing bracket, is replaced by the default size.
     - The maps of openstreetmap.org also work on websites with a strict Referrer-Policy.
     - Unusual answers of a geocoding service no longer cause an error. The addresses searched are not written to the TYPO3 log.
+    - Added the licences of the bundled JavaScript libraries.
     - Removed the TypoScript constant persistence.storagePid, which had no effect.
 
     Update note from version 4.X :

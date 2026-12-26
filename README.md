@@ -26,3 +26,5 @@ Some various options are available such as:
 With OpenStreetMap and leaflet map tiles providers included in this extension, you don't need any API key.
 
 This extension comes with translations in English, French, German, Dutch, Italian and Spanish.
+
+The licences of the bundled JavaScript libraries are in Resources/Public/ThirdPartyLicenses.txt.
