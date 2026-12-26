@@ -1,0 +1,120 @@
+# Changelog
+
+## 5.0.0 - unreleased
+
+### Update from version 4
+
+1. If tt_address is not installed yet but will be, first remove the incomplete table `tt_address` created by version 4, in Maintenance > Analyze Database Structure. TYPO3 cannot complete it.
+2. Update the extension.
+3. Run `vendor/bin/typo3 extension:setup`.
+4. Flush the TYPO3 and PHP caches.
+
+Check these points:
+
+- The TypoScript files are now named `constants.typoscript` and `setup.typoscript`. Adapt your own imports if you load them directly.
+- The TypoScript constant `persistence.storagePid`, which had no effect, is removed.
+- HTML typed in the title or address of a map record is displayed as text.
+- The coordinates and the icon of a map record also apply to its translations. A different position or icon in an existing translation is replaced the next time the original record is saved.
+
+### Added
+
+- Compatibility with TYPO3 12.4 LTS (PHP 8.1 or higher).
+- Button in the map records to fill in the coordinates from the address. The online service is set in the extension configuration.
+- Option to group nearby markers (Leaflet.markercluster 2.0.0).
+- Option to keep the map from blocking page scrolling (Leaflet.GestureHandling 1.2.2).
+- Coordinates are checked when a map record is saved. A comma is accepted as decimal separator.
+- The start and end times of map records are taken into account by the page cache, and can be synchronized with their translations.
+- The caption menu can be used with the keyboard. Screen readers announce the title of the markers.
+- Licences of the bundled JavaScript libraries.
+
+### Changed
+
+- Leaflet updated from 1.7.1 to 1.9.4.
+- Map styles whose server closed or now requires an API key are replaced. The style selected in existing plugins is kept:
+  - OpenStreetMap black and white: OpenStreetMap displayed in greyscale
+  - Stamen toner lite: ESRI World Topographic Map in greyscale
+  - Stamen terrain: ESRI World Topographic Map
+  - Stamen watercolor: same tiles from another server, with ESRI labels
+  - CartoDB Positron: ESRI Light Gray Canvas
+  - Hydda full: OpenStreetMap Swiss style
+  - ESRI World Imagery: ESRI labels
+  - OpenMapSurfer Roads: CyclOSM
+- New thumbnails in the map style selector.
+- Up to 500 map records can be selected in the plugin instead of 20. Markers are displayed in the order of the selection.
+- Maps adapt when the size of their column changes. A size without unit is in pixels, a malformed size is replaced by the default one.
+- Popups have no empty lines. A marker without title is listed with its address in the caption menu.
+- Address records (tt_address) respect languages, workspaces and access rights. The name of the person, or the company, is displayed if the field "name" is empty.
+- The "no valid map record" message is only displayed to users logged in to the backend.
+
+### Fixed
+
+- Pages with a map are updated when one of its records changes, wherever the record is stored.
+- A map displayed twice on a page with "Insert records" is no longer empty the second time.
+- A map in a closed tab or accordion shows all its markers when it is opened.
+- Markers without valid coordinates are left out.
+- The table of tt_address is no longer created if that extension is not installed.
+- The maps of openstreetmap.org also work on websites with a strict Referrer-Policy.
+
+### Security
+
+- The title and address of map records are escaped in the popups.
+- Files loaded from a Content Delivery Network are checked with an integrity hash.
+- The maps work with the Content Security Policy of TYPO3.
+
+### Removed
+
+- Support for TYPO3 8, 9 and 10. Use version 4.1.2 instead.
+
+## 4.1.2 - 2020-12-29
+
+- Added Compatibility for TYPO3 V10 LTS.
+- Removed support for TYPO3 V7. Use version 2.0.1 instead.
+
+## 2.0.1 - 2019-05-16
+
+- Skip rendering of the map if settings are not provided. Thanks to (YKWeyer).
+- Update of composer.json
+- Add Dutch translations.
+
+## 2.0.0 - 2019-04-16
+
+### Update note from version 1.X
+
+- Deactivate extension,
+- Flush TYPO3 and PHP cache,
+- Dump autoload,
+- Update extension.
+
+### New features and bug correction
+
+- Add support for multiple markers on a map (Thanks to YKWeyer).
+- Add support for tt_address records as map markers.
+- Add custom markers or pins.
+- Add optional external caption menu.
+- Add optional navigational mini map.
+- Bug correction when selected Osm record is hidden (Thanks to Helmut Winkelbach).
+- Class name bug correction with composer mode (Thanks to SirCotare).
+- Documentation updated with new features.
+
+## 1.0.4 - 2019-03-23
+
+- German labels updated (Thanks to Michael Lang).
+- Translation of Fullscreen button labels.
+- Italian translation added.
+- 4 new map tiles providers added (OSMDE, OSMFR, OpenTopoMap, OpenMapSurfer Roads).
+
+## 1.0.3 - 2019-03-17
+
+- Bug fix for V9LTS.
+
+## 1.0.2 - 2019-03-16
+
+- Add CDN for leaflet JS and CSS as an alternative.
+
+## 1.0.1 - 2019-03-16
+
+- Bug fix for V8LTS.
+
+## 1.0.0 - 2019-03-16
+
+- Supports TYPO3 V7, V8 and V9.
