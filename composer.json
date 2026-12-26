@@ -24,22 +24,12 @@
         "typo3/cms-fluid": "^12.4",
         "typo3/cms-frontend": "^12.4"
     },
-    "require-dev": {
-        "friendsoftypo3/tt-address": "^9.1",
-        "phpunit/phpunit": "^10.5",
-        "typo3/testing-framework": "^8.2"
-    },
     "suggest": {
         "friendsoftypo3/tt-address": "Use tt_address records as map markers"
     },
     "autoload": {
         "psr-4": {
             "SYRADEV\\RtSimpleosm\\": "Classes"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "SYRADEV\\RtSimpleosm\\Tests\\": "Tests"
         }
     },
     "replace": {
