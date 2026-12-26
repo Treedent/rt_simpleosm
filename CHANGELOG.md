@@ -13,6 +13,7 @@ Check these points:
 
 - The plugin is now a content element of its own (`CType` = `rtsimpleosm_sosm`) instead of a "General Plugin" (`list_type`). The wizard converts the existing content elements and the permissions of backend user groups. Adapt your own TypoScript, TSconfig or queries that use `list_type`, for example `tt_content.list.20.rtsimpleosm_sosm`.
 - The types of some database columns change, for example `markericon`. `extension:setup` or Maintenance > Analyze Database Structure updates them.
+- Leaflet is loaded from your own server by default. An existing website keeps its stored setting: turn off "Use CDN" in the extension configuration if visitors should not contact these servers.
 - Updating from version 4? Follow the notes of version 5.0.0 too.
 
 ### Added
@@ -29,6 +30,7 @@ Check these points:
 
 - New design of the caption menu: as wide as the map, entries in columns, the whole entry can be clicked.
 - Built on the TYPO3 13 APIs: cache data collector, Fluid views created by the ViewFactory, IconSize enum, database and system columns created from the TCA.
+- The option "Use CDN" is off by default.
 - A changed address record (tt_address) only clears the cache of the pages whose maps display addresses.
 
 ### Fixed

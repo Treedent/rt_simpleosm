@@ -46,7 +46,7 @@ Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: an upgra
 
 ## Privacy
 
-The browser of the visitor loads the map images from the server of the selected map style and, by default, Leaflet from a Content Delivery Network. Turn off the option "Use CDN" of the extension configuration to load Leaflet from your own server.
+The browser of the visitor loads the map images from the server of the selected map style. Leaflet is loaded from your own server, unless you turn on the option "Use CDN" of the extension configuration.
 
 The button that finds coordinates sends the address, from the TYPO3 server, to an online service (Photon by default). The service can be changed or disabled.
 

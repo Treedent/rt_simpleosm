@@ -48,8 +48,8 @@ In :guilabel:`Admin Tools > Settings > Extension Configuration > rt_simpleosm`:
         -   off
         -   Use the colour instead of the image
     *   -   useCdn
-        -   on
-        -   Load Leaflet and its plugins from public servers. Turn it off to load them from your own server.
+        -   off
+        -   Load Leaflet and its plugins from public servers instead of your own server. These servers receive the IP address of the visitor.
     *   -   geocodingServiceUrl
         -   Photon
         -   See :ref:`admin-geocoding`
@@ -108,8 +108,10 @@ Content Security Policy
 =======================
 
 If the feature `security.frontend.enforceContentSecurityPolicy` is enabled, allow the servers used by the maps.
-Keep only the map servers of the styles you use. The lines cdnjs.cloudflare.com, cdn.jsdelivr.net and api.mapbox.com are not
-needed if `useCdn` is off. Keep `'nonce-proxy'` in both cases: it allows the inline code of the maps.
+Keep only the map servers of the styles you use, and keep `'nonce-proxy'`: it allows the inline code of the maps.
+
+If `useCdn` is on, also add `https://cdnjs.cloudflare.com`, `https://cdn.jsdelivr.net` and `https://api.mapbox.com` to
+`script-src` and `style-src`, and the first and the last one to `img-src`.
 
 ..  code-block:: yaml
     :caption: config/sites/<site>/csp.yaml
@@ -120,22 +122,14 @@ needed if `useCdn` is off. Keep `'nonce-proxy'` in both cases: it allows the inl
         directive: script-src
         sources:
           - "'nonce-proxy'"
-          - "https://cdnjs.cloudflare.com"
-          - "https://cdn.jsdelivr.net"
-          - "https://api.mapbox.com"
       - mode: extend
         directive: style-src
         sources:
           - "'nonce-proxy'"
-          - "https://cdnjs.cloudflare.com"
-          - "https://cdn.jsdelivr.net"
-          - "https://api.mapbox.com"
       - mode: extend
         directive: img-src
         sources:
           - "data:"
-          - "https://cdnjs.cloudflare.com"
-          - "https://api.mapbox.com"
           - "https://*.openstreetmap.org"
           - "https://*.openstreetmap.fr"
           - "https://*.openstreetmap.de"
