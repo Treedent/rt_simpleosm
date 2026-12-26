@@ -43,7 +43,11 @@ final class GeocodingController
         try {
             $results = $this->geocodingService->findCoordinates((string)($request->getParsedBody()['address'] ?? ''));
         } catch (\RuntimeException $exception) {
-            $this->logger->warning('Geocoding failed: {message}', ['message' => $exception->getMessage(), 'exception' => $exception]);
+            // Without the exception itself: it can hold the URL of the request, with the address
+            $this->logger->warning('Geocoding failed: {message} {cause}', [
+                'message' => $exception->getMessage(),
+                'cause' => $exception->getPrevious() === null ? '' : '(' . get_class($exception->getPrevious()) . ')',
+            ]);
 
             return new JsonResponse(['success' => false, 'results' => []]);
         }
