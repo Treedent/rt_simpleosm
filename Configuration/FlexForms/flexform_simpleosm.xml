@@ -112,6 +112,31 @@
 										<value>14</value>
 										<icon>EXT:rt_simpleosm/Resources/Public/maps/map_14.png</icon>
 									</numIndex>
+									<numIndex index="15">
+										<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle.15</label>
+										<value>15</value>
+										<icon>EXT:rt_simpleosm/Resources/Public/maps/map_15.png</icon>
+									</numIndex>
+									<numIndex index="16">
+										<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle.16</label>
+										<value>16</value>
+										<icon>EXT:rt_simpleosm/Resources/Public/maps/map_16.png</icon>
+									</numIndex>
+									<numIndex index="17">
+										<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle.17</label>
+										<value>17</value>
+										<icon>EXT:rt_simpleosm/Resources/Public/maps/map_17.png</icon>
+									</numIndex>
+									<numIndex index="18">
+										<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle.18</label>
+										<value>18</value>
+										<icon>EXT:rt_simpleosm/Resources/Public/maps/map_18.png</icon>
+									</numIndex>
+									<numIndex index="19">
+										<label>LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.mapStyle.19</label>
+										<value>19</value>
+										<icon>EXT:rt_simpleosm/Resources/Public/maps/map_19.png</icon>
+									</numIndex>
 								</items>
 								<fieldWizard>
 									<selectIcons>

@@ -100,7 +100,7 @@ The browser of each visitor contacts:
 *   cdnjs.cloudflare.com, cdn.jsdelivr.net and api.mapbox.com, only if `useCdn` is on and the option needs them.
 
 These servers receive the IP address of the visitor. The map servers have their own terms of use:
-check that they fit the traffic of your website.
+check that they fit the traffic of your website. The server of ÖPNVKarte, for example, is not meant for websites with high traffic.
 
 ..  _admin-csp:
 
@@ -144,3 +144,7 @@ needed if `useCdn` is off. Keep `'nonce-proxy'` in both cases: it allows the inl
           - "https://*.osm.ch"
           - "https://server.arcgisonline.com"
           - "https://watercolormaps.collection.cooperhewitt.org"
+          - "https://tile.memomaps.de"
+          - "https://sgx.geodatenzentrum.de"
+          - "https://data.geopf.fr"
+          - "https://wmts.geo.admin.ch"

@@ -123,6 +123,26 @@
 				<source>CyclOSM (roads and cycle routes)</source>
 				<target>CyclOSM (wegen en fietsroutes)</target>
 			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.15">
+				<source>ÖPNVKarte (public transport)</source>
+				<target>ÖPNVKarte (openbaar vervoer)</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.16">
+				<source>TopPlusOpen Light (detailed in Europe)</source>
+				<target>TopPlusOpen Light (gedetailleerd in Europa)</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.17">
+				<source>TopPlusOpen Light in grey (detailed in Europe)</source>
+				<target>TopPlusOpen Light in grijs (gedetailleerd in Europa)</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.18">
+				<source>Plan IGN (France only)</source>
+				<target>Plan IGN (alleen Frankrijk)</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.mapStyle.19">
+				<source>swisstopo national map (Switzerland only)</source>
+				<target>Nationale kaart swisstopo (alleen Zwitserland)</target>
+			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.zoom">
 				<source>Map zoom factor</source>
 				<target>Zoomfactor kaart</target>

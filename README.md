@@ -6,7 +6,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 
 ## Features
 
-- 15 map styles that work without API key
+- 20 map styles that work without API key
 - Several markers per map, with 19 icons, from map records or tt_address records
 - Popups with the title and address of the markers
 - Button to find the coordinates of an address

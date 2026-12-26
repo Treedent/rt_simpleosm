@@ -18,6 +18,11 @@ Check these points:
 ### Added
 
 - Compatibility with TYPO3 13.4 LTS (PHP 8.2 or higher).
+- Five map styles without API key, 20 in total:
+  - ÖPNVKarte: public transport, worldwide
+  - TopPlusOpen Light, in colour and in grey: detailed in Europe
+  - Plan IGN: France only
+  - swisstopo national map: Switzerland only
 - Site set `syradev/rt-simpleosm`, with the paths of the templates in the site settings. The static template is still available.
 
 ### Changed

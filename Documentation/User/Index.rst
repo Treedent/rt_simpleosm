@@ -56,9 +56,9 @@ Style
         -   Size of the rounded corners, `0` for none.
 
 ..  figure:: /Images/UserManual/map_styles.jpg
-    :alt: The 15 map styles, each with its name and a map of the Eiffel Tower
+    :alt: The 20 map styles, each with its name and a map of the Eiffel Tower, or of Geneva for swisstopo
 
-    The 15 map styles
+    The 20 map styles
 
 ..  _user-options:
 

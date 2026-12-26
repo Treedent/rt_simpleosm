@@ -34,6 +34,10 @@ final class TileProviders
     private const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     private const ESRI_TOPO_CREDITS = 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, TomTom, Intermap, iPC, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community';
 
+    /** Maps of the German mapping agency: detailed in Europe, enlarged from an overview elsewhere */
+    private const TOPPLUS = 'https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/';
+    private const TOPPLUS_TILE = '/default/WEBMERCATOR/{z}/{y}/{x}.png';
+
     /** Transparent road and place names, drawn over imagery */
     private const LABEL_LAYERS = [
         [self::ESRI . 'Reference/World_Transportation' . self::ESRI_TILE, ['attribution' => 'Labels &copy; Esri']],
@@ -105,11 +109,40 @@ final class TileProviders
             14 => self::style(0, 18, [
                 ['https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', ['attribution' => '<a href="https://www.cyclosm.org">CyclOSM</a> | Map data: ' . self::OSM]],
             ]),
+            // ÖPNVKarte, public transport
+            15 => self::style(0, 18, [
+                ['https://tile.memomaps.de/tilegen/{z}/{x}/{y}.png', ['attribution' => 'Map <a href="https://memomaps.de/">memomaps.de</a> <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC-BY-SA</a>, map data ' . self::OSM . ' <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>']],
+            ]),
+            // TopPlusOpen Light
+            16 => self::style(0, 18, [
+                [self::TOPPLUS . 'web_light' . self::TOPPLUS_TILE, ['attribution' => self::getTopPlusCredits()]],
+            ]),
+            // TopPlusOpen Light in grey
+            17 => self::style(0, 18, [
+                [self::TOPPLUS . 'web_light_grau' . self::TOPPLUS_TILE, ['attribution' => self::getTopPlusCredits()]],
+            ]),
+            // Plan IGN (France only)
+            18 => self::style(0, 18, [
+                ['https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}', ['attribution' => '&copy; <a href="https://www.ign.fr/">IGN</a> - Plan IGN']],
+            ]),
+            // swisstopo national map (Switzerland only): the server refuses tiles outside these bounds
+            19 => self::style(0, 18, [
+                ['https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', ['attribution' => '&copy; <a href="https://www.swisstopo.admin.ch/">swisstopo</a>', 'bounds' => [[45.398181, 5.140242], [48.230651, 11.47757]]]],
+            ]),
             // OpenStreetMap Mapnik
             default => self::style(0, 18, [
                 ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', ['attribution' => self::OSM] + self::OSM_REFERRER],
             ]),
         };
+    }
+
+    /**
+     * The licence asks for the year in which the data was last fetched: tiles are loaded when the map is displayed
+     */
+    private static function getTopPlusCredits(): string
+    {
+        return '&copy; <a href="https://www.bkg.bund.de/">BKG</a> (' . date('Y') . ') <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, '
+            . '<a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_topplusopen.html">data sources</a>';
     }
 
     private static function style(int $minZoom, int $maxZoom, array $layers): array
