@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.0.0 - unreleased
+## 6.0.0 - 2026-12-26
 
 ### Update from version 5
 
