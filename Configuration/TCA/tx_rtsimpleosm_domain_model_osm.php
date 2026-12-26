@@ -121,6 +121,8 @@ return [
             ]
         ],
         'helper' => [
+            // Translations have the position of the original record
+            'displayCond' => 'FIELD:l10n_parent:REQ:false',
             'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.geocoding.label',
             'config' => [
                 'type' => 'user',
@@ -129,6 +131,7 @@ return [
         ],
         'latitude' => [
             'exclude' => false,
+            'l10n_mode' => 'exclude',
             'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rtsimpleosm_domain_model_osm.latitude',
             'config' => [
                 'type' => 'input',
@@ -139,6 +142,7 @@ return [
         ],
         'longitude' => [
             'exclude' => false,
+            'l10n_mode' => 'exclude',
             'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rtsimpleosm_domain_model_osm.longitude',
             'config' => [
                 'type' => 'input',
@@ -149,6 +153,7 @@ return [
         ],
         'markericon' => [
             'exclude' => false,
+            'l10n_mode' => 'exclude',
             'label' => 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_db.xlf:tx_rt_simpleosm_sosm.markerIcon',
             'config' => MarkerIcons::getTcaConfiguration(),
         ],
