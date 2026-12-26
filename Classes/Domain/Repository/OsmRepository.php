@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpInternalEntityUsedInspection */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Domain\Repository;
@@ -11,13 +13,15 @@ namespace SYRADEV\RtSimpleosm\Domain\Repository;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
+use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ServerRequestInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Context\LanguageAspect;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -29,6 +33,7 @@ use TYPO3\CMS\Core\Http\ApplicationType;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Persistence\Repository;
 
 /**
@@ -53,6 +58,9 @@ class OsmRepository extends Repository
      * Missing or hidden records are left out.
      *
      * @return list<Osm>
+     * @throws AspectNotFoundException
+     * @throws Exception
+     * @throws InvalidQueryException
      */
     public function findBySelection(string $selection, ServerRequestInterface $request): array
     {
@@ -73,55 +81,6 @@ class OsmRepository extends Repository
     }
 
     /**
-     * @return list<string> Tables of the selected records
-     */
-    public function getSelectedTables(string $selection): array
-    {
-        return array_values(array_unique(array_column($this->parseSelection($selection), 0)));
-    }
-
-    /**
-     * Next time one of the selected records, or one of their translations, appears or disappears
-     * because of its start or end time
-     */
-    public function findNextVisibilityChange(string $selection, int $now): ?int
-    {
-        $records = $this->parseSelection($selection);
-        $changes = [];
-        foreach ([self::MAP_TABLE, self::TT_ADDRESS_TABLE] as $table) {
-            $uids = $this->getUids($records, $table);
-            $ctrl = $GLOBALS['TCA'][$table]['ctrl'] ?? [];
-            foreach (['starttime', 'endtime'] as $name) {
-                $field = $ctrl['enablecolumns'][$name] ?? '';
-                if ($uids === [] || $field === '') {
-                    continue;
-                }
-                $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
-                $queryBuilder->getRestrictions()
-                    ->removeByType(StartTimeRestriction::class)
-                    ->removeByType(EndTimeRestriction::class);
-                $uidList = $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY);
-                $isSelected = [$queryBuilder->expr()->in('uid', $uidList)];
-                if (!empty($ctrl['transOrigPointerField'])) {
-                    $isSelected[] = $queryBuilder->expr()->in($ctrl['transOrigPointerField'], $uidList);
-                }
-                $changes[] = (int)$queryBuilder
-                    ->selectLiteral($queryBuilder->expr()->min($field))
-                    ->from($table)
-                    ->where(
-                        $queryBuilder->expr()->or(...$isSelected),
-                        $queryBuilder->expr()->gt($field, $queryBuilder->createNamedParameter($now, Connection::PARAM_INT))
-                    )
-                    ->executeQuery()
-                    ->fetchOne();
-            }
-        }
-        $changes = array_filter($changes);
-
-        return $changes === [] ? null : min($changes);
-    }
-
-    /**
      * @return list<array{0: string, 1: int}> table and uid
      */
     private function parseSelection(string $selection): array
@@ -135,19 +94,11 @@ class OsmRepository extends Repository
     }
 
     /**
-     * @param list<array{0: string, 1: int}> $records
-     * @return list<int>
-     */
-    private function getUids(array $records, string $table): array
-    {
-        return array_column(array_filter($records, static fn(array $record): bool => $record[0] === $table), 1);
-    }
-
-    /**
      * Finds map records in one query, with the same language handling as findByUid()
      *
      * @param list<int> $uids
      * @return array<int, Osm> uid => marker
+     * @throws InvalidQueryException
      */
     private function findByUids(array $uids): array
     {
@@ -180,10 +131,21 @@ class OsmRepository extends Repository
     }
 
     /**
+     * @param list<array{0: string, 1: int}> $records
+     * @return list<int>
+     */
+    private function getUids(array $records, string $table): array
+    {
+        return array_column(array_filter($records, static fn(array $record): bool => $record[0] === $table), 1);
+    }
+
+    /**
      * Finds address records in the current language and converts them to markers
      *
      * @param list<int> $uids
      * @return array<int, Osm> uid => marker
+     * @throws Exception
+     * @throws AspectNotFoundException
      */
     private function findByTtAddressUids(array $uids, ServerRequestInterface $request): array
     {
@@ -256,5 +218,55 @@ class OsmRepository extends Repository
         }
 
         return $name !== '' ? $name : trim((string)$row['company']);
+    }
+
+    /**
+     * @return list<string> Tables of the selected records
+     */
+    public function getSelectedTables(string $selection): array
+    {
+        return array_values(array_unique(array_column($this->parseSelection($selection), 0)));
+    }
+
+    /**
+     * Next time one of the selected records, or one of their translations, appears or disappears
+     * because of its start or end time
+     * @throws Exception
+     */
+    public function findNextVisibilityChange(string $selection, int $now): ?int
+    {
+        $records = $this->parseSelection($selection);
+        $changes = [];
+        foreach ([self::MAP_TABLE, self::TT_ADDRESS_TABLE] as $table) {
+            $uids = $this->getUids($records, $table);
+            $ctrl = $GLOBALS['TCA'][$table]['ctrl'] ?? [];
+            foreach (['starttime', 'endtime'] as $name) {
+                $field = $ctrl['enablecolumns'][$name] ?? '';
+                if ($uids === [] || $field === '') {
+                    continue;
+                }
+                $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
+                $queryBuilder->getRestrictions()
+                    ->removeByType(StartTimeRestriction::class)
+                    ->removeByType(EndTimeRestriction::class);
+                $uidList = $queryBuilder->createNamedParameter($uids, Connection::PARAM_INT_ARRAY);
+                $isSelected = [$queryBuilder->expr()->in('uid', $uidList)];
+                if (!empty($ctrl['transOrigPointerField'])) {
+                    $isSelected[] = $queryBuilder->expr()->in($ctrl['transOrigPointerField'], $uidList);
+                }
+                $changes[] = (int)$queryBuilder
+                    ->selectLiteral($queryBuilder->expr()->min($field))
+                    ->from($table)
+                    ->where(
+                        $queryBuilder->expr()->or(...$isSelected),
+                        $queryBuilder->expr()->gt($field, $queryBuilder->createNamedParameter($now, Connection::PARAM_INT))
+                    )
+                    ->executeQuery()
+                    ->fetchOne();
+            }
+        }
+        $changes = array_filter($changes);
+
+        return $changes === [] ? null : min($changes);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpUnused */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\EventListener;
@@ -11,21 +13,26 @@ namespace SYRADEV\RtSimpleosm\EventListener;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
+use Doctrine\DBAL\Exception;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Service\FlexFormService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 
 /**
  * Renders the preview of the plugin in the page module
@@ -44,6 +51,14 @@ final class PluginPreviewRenderer
         private readonly ViewFactoryInterface $viewFactory
     ) {}
 
+    /**
+     * @param PageContentPreviewRenderingEvent $event
+     * @throws AspectNotFoundException
+     * @throws Exception
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
+     * @throws ExtensionConfigurationPathDoesNotExistException
+     * @throws InvalidQueryException
+     */
     public function __invoke(PageContentPreviewRenderingEvent $event): void
     {
         if ($event->getTable() !== 'tt_content' || $event->getRecordType() !== 'rtsimpleosm_sosm') {
@@ -80,23 +95,24 @@ final class PluginPreviewRenderer
     }
 
     /**
-     * @return array<string, string> label => value
+     * @throws ExtensionConfigurationPathDoesNotExistException
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
      */
-    private function getOptions(array $settings): array
+    private function getBackgroundStyle(): string
     {
-        $languageService = $this->getLanguageService();
-        $options = $this->getRows($settings, ['Zoom']);
-        $options[$languageService->sL(self::LABELS . 'popupOptions')]
-            = $languageService->sL(self::LABELS . 'popupOptions.' . (int)($settings['PopupOptions'] ?? 0));
-
-        foreach (['ScrollWheelZoom', 'DisplayZoomButtons', 'DisplayFullScreenButton', 'DisplayMiniMap', 'DisplayCaptionMenu', 'ClusterMarkers', 'GestureHandling'] as $name) {
-            if (!empty($settings[$name])) {
-                $options[$languageService->sL(self::LABELS . lcfirst($name))]
-                    = $languageService->sL('LLL:EXT:core/Resources/Private/Language/locallang_common.xlf:yes');
-            }
+        $configuration = $this->extensionConfiguration->get('rt_simpleosm');
+        if (!empty($configuration['backendPluginInterfaceBackground'])) {
+            return 'background-color: ' . ($configuration['backendPluginInterfaceBackgroundColor'] ?? '');
         }
 
-        return $options;
+        $image = (string)($configuration['backendPluginInterfaceBackgroundImage'] ?? '');
+        // Default value stored by versions before 5.0, not reachable any more in Composer mode
+        $image = (string)preg_replace('#^/?typo3conf/ext/rt_simpleosm/#', 'EXT:rt_simpleosm/', $image);
+        if (PathUtility::isExtensionPath($image)) {
+            $image = PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($image));
+        }
+
+        return $image === '' ? '' : 'background: url(\'' . $image . '\')';
     }
 
     /**
@@ -115,25 +131,28 @@ final class PluginPreviewRenderer
         return $rows;
     }
 
-    private function getBackgroundStyle(): string
-    {
-        $configuration = $this->extensionConfiguration->get('rt_simpleosm');
-        if (!empty($configuration['backendPluginInterfaceBackground'])) {
-            return 'background-color: ' . ($configuration['backendPluginInterfaceBackgroundColor'] ?? '');
-        }
-
-        $image = (string)($configuration['backendPluginInterfaceBackgroundImage'] ?? '');
-        // Default value stored by versions before 5.0, not reachable any more in Composer mode
-        $image = (string)preg_replace('#^/?typo3conf/ext/rt_simpleosm/#', 'EXT:rt_simpleosm/', $image);
-        if (PathUtility::isExtensionPath($image)) {
-            $image = PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($image));
-        }
-
-        return $image === '' ? '' : 'background: url(\'' . $image . '\')';
-    }
-
     private function getLanguageService(): LanguageService
     {
         return $GLOBALS['LANG'];
+    }
+
+    /**
+     * @return array<string, string> label => value
+     */
+    private function getOptions(array $settings): array
+    {
+        $languageService = $this->getLanguageService();
+        $options = $this->getRows($settings, ['Zoom']);
+        $options[$languageService->sL(self::LABELS . 'popupOptions')]
+            = $languageService->sL(self::LABELS . 'popupOptions.' . (int)($settings['PopupOptions'] ?? 0));
+
+        foreach (['ScrollWheelZoom', 'DisplayZoomButtons', 'DisplayFullScreenButton', 'DisplayMiniMap', 'DisplayCaptionMenu', 'ClusterMarkers', 'GestureHandling'] as $name) {
+            if (!empty($settings[$name])) {
+                $options[$languageService->sL(self::LABELS . lcfirst($name))]
+                    = $languageService->sL('LLL:EXT:core/Resources/Private/Language/locallang_common.xlf:yes');
+            }
+        }
+
+        return $options;
     }
 }

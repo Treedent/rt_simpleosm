@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpUnusedParameterInspection */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Evaluation;
@@ -11,12 +13,13 @@ namespace SYRADEV\RtSimpleosm\Evaluation;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
 use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Exception;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
@@ -30,10 +33,9 @@ abstract class AbstractCoordinateEvaluation
 {
     private const LABELS = 'LLL:EXT:rt_simpleosm/Resources/Private/Language/locallang_be.xlf:simpleosm.coordinates.';
 
-    abstract protected function getMaximum(): int;
-
     /**
      * Called by DataHandler
+     * @throws Exception
      */
     public function evaluateFieldValue(mixed $value, mixed $isIn, bool &$set): string
     {
@@ -52,11 +54,16 @@ abstract class AbstractCoordinateEvaluation
         return $coordinate;
     }
 
+    abstract protected function getMaximum(): int;
+
+    /**
+     * @throws Exception
+     */
     private function addErrorMessage(string $value): void
     {
         $languageService = $GLOBALS['LANG'] ?? null;
         // The message is kept in the session, which does not exist on the command line
-        if (Environment::isCli() || !$languageService instanceof LanguageService) {
+        if (!$languageService instanceof LanguageService || Environment::isCli()) {
             return;
         }
         GeneralUtility::makeInstance(FlashMessageService::class)->getMessageQueueByIdentifier()->enqueue(

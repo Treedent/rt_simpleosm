@@ -11,7 +11,7 @@ namespace SYRADEV\RtSimpleosm\Domain\Model;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
@@ -20,139 +20,145 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 /**
  * Osm
  */
-class Osm extends AbstractEntity {
-	/**
-	 * Map title
-	 *
-	 * @var string
-	 */
-	protected string $title = '';
+class Osm extends AbstractEntity
+{
+    /**
+     * Map title
+     *
+     * @var string
+     */
+    protected string $title = '';
 
-	/**
-	 * Map latitude
-	 *
-	 * @var string
-	 */
-	protected string $latitude = '';
+    /**
+     * Map latitude
+     *
+     * @var string
+     */
+    protected string $latitude = '';
 
-	/**
-	 * Map longitude
-	 *
-	 * @var string
-	 */
-	protected string $longitude = '';
+    /**
+     * Map longitude
+     *
+     * @var string
+     */
+    protected string $longitude = '';
 
-	/**
-	 * Marker address
-	 *
-	 * @var string
-	 */
-	protected string $address = '';
+    /**
+     * Marker address
+     *
+     * @var string
+     */
+    protected string $address = '';
 
-	/**
-	 * Marker icon
-	 *
-	 * @var integer
-	 */
-	protected int $markericon = 0;
+    /**
+     * Marker icon
+     *
+     * @var int
+     */
+    protected int $markericon = 0;
 
-	/**
-	 * Returns the title
-	 * @return string $title
-	 */
-	public function getTitle(): string {
-		return $this->title;
-	}
+    /**
+     * Returns the title
+     * @return string $title
+     */
+    public function getTitle(): string
+    {
+        return $this->title;
+    }
 
-	/**
-	 * Sets the title
-	 *
-	 * @param string $title
-	 * @return void
-	 */
-	public function setTitle(string $title): void {
-		$this->title = $title;
-	}
+    /**
+     * Sets the title
+     *
+     * @param string $title
+     */
+    public function setTitle(string $title): void
+    {
+        $this->title = $title;
+    }
 
-	/**
-	 * Returns the latitude
-	 * @return string $latitude
-	 */
-	public function getLatitude(): string {
-		return $this->latitude;
-	}
+    /**
+     * Returns the latitude
+     * @return string $latitude
+     */
+    public function getLatitude(): string
+    {
+        return $this->latitude;
+    }
 
-	/**
-	 * Sets the latitude
-	 *
-	 * @param string $latitude
-	 * @return void
-	 */
-	public function setLatitude(string $latitude): void {
-		$this->latitude = $latitude;
-	}
+    /**
+     * Sets the latitude
+     *
+     * @param string $latitude
+     */
+    public function setLatitude(string $latitude): void
+    {
+        $this->latitude = $latitude;
+    }
 
-	/**
-	 * Returns the longitude
-	 * @return string $longitude
-	 */
-	public function getLongitude(): string {
-		return $this->longitude;
-	}
+    /**
+     * Returns the longitude
+     * @return string $longitude
+     */
+    public function getLongitude(): string
+    {
+        return $this->longitude;
+    }
 
-	/**
-	 * Sets the longitude
-	 *
-	 * @param string $longitude
-	 * @return void
-	 */
-	public function setLongitude(string $longitude): void {
-		$this->longitude = $longitude;
-	}
+    /**
+     * Sets the longitude
+     *
+     * @param string $longitude
+     */
+    public function setLongitude(string $longitude): void
+    {
+        $this->longitude = $longitude;
+    }
 
-	/**
-	 * Returns the address
-	 * @return string $address
-	 */
-	public function getAddress(): string {
-		return $this->address;
-	}
+    /**
+     * Returns the address
+     * @return string $address
+     */
+    public function getAddress(): string
+    {
+        return $this->address;
+    }
 
-	/**
-	 * Sets the address
-	 *
-	 * @param string $address
-	 * @return void
-	 */
-	public function setAddress(string $address): void {
-		$this->address = $address;
-	}
+    /**
+     * Sets the address
+     *
+     * @param string $address
+     */
+    public function setAddress(string $address): void
+    {
+        $this->address = $address;
+    }
 
-	/**
-	 * Sets the uid
-	 *
-	 * @param int $uid
-	 * @return void
-	 */
-	public function setUid(int $uid): void {
-		$this->uid = $uid;
-	}
-	
-	/**
-	 * Returns the marker icon
-	 * @return integer $markericon
-	 */
-	public function getMarkericon(): int {
-		return $this->markericon;
-	}
+    /**
+     * Sets the uid
+     *
+     * @param int $uid
+     */
+    public function setUid(int $uid): void
+    {
+        $this->uid = $uid;
+    }
 
-	/**
-	 * Sets the marker icon
-	 *
-	 * @param integer $markericon
-	 * @return void
-	 */
-	public function setMarkericon(int $markericon): void {
-		$this->markericon = $markericon;
-	}
+    /**
+     * Returns the marker icon
+     * @return int $markericon
+     */
+    public function getMarkericon(): int
+    {
+        return $this->markericon;
+    }
+
+    /**
+     * Sets the marker icon
+     *
+     * @param int $markericon
+     */
+    public function setMarkericon(int $markericon): void
+    {
+        $this->markericon = $markericon;
+    }
 }

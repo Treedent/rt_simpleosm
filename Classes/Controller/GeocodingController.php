@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpUnused */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Controller;
@@ -11,7 +13,7 @@ namespace SYRADEV\RtSimpleosm\Controller;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
@@ -27,11 +29,11 @@ use TYPO3\CMS\Core\Http\JsonResponse;
  * Backend AJAX endpoint of the "get coordinates" button
  */
 #[AsController]
-final class GeocodingController
+final readonly class GeocodingController
 {
     public function __construct(
-        private readonly GeocodingService $geocodingService,
-        private readonly LoggerInterface $logger
+        private GeocodingService $geocodingService,
+        private LoggerInterface $logger
     ) {}
 
     public function searchAction(ServerRequestInterface $request): ResponseInterface

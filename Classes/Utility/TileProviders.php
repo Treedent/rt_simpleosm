@@ -11,7 +11,7 @@ namespace SYRADEV\RtSimpleosm\Utility;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
@@ -103,7 +103,7 @@ final class TileProviders
             ]),
             // OpenTopoMap
             13 => self::style(0, 17, [
-                ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', ['attribution' => 'Map data: ' . self::OSM . ', <a href="http://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)']],
+                ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', ['attribution' => 'Map data: ' . self::OSM . ', <a href="https://viewfinderpanoramas.org">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)']],
             ]),
             // CyclOSM, roads and cycle routes (was OpenMapSurfer Roads)
             14 => self::style(0, 18, [
@@ -136,6 +136,11 @@ final class TileProviders
         };
     }
 
+    private static function style(int $minZoom, int $maxZoom, array $layers): array
+    {
+        return ['minZoom' => $minZoom, 'maxZoom' => $maxZoom, 'layers' => $layers];
+    }
+
     /**
      * The licence asks for the year in which the data was last fetched: tiles are loaded when the map is displayed
      */
@@ -143,10 +148,5 @@ final class TileProviders
     {
         return '&copy; <a href="https://www.bkg.bund.de/">BKG</a> (' . date('Y') . ') <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a>, '
             . '<a href="https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_topplusopen.html">data sources</a>';
-    }
-
-    private static function style(int $minZoom, int $maxZoom, array $layers): array
-    {
-        return ['minZoom' => $minZoom, 'maxZoom' => $maxZoom, 'layers' => $layers];
     }
 }

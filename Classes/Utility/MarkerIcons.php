@@ -11,7 +11,7 @@ namespace SYRADEV\RtSimpleosm\Utility;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
@@ -80,11 +80,9 @@ final class MarkerIcons
         return self::getUrl(self::getIcon($markerIcon));
     }
 
-    public static function getShadowUrl(int $markerIcon): string
+    private static function getUrl(string $file): string
     {
-        $isPin = str_starts_with(basename(self::getIcon($markerIcon)), 'map-pin-');
-
-        return self::getUrl(self::ICON_PATH . ($isPin ? 'pin-shadow.svg' : 'marker-shadow.svg'));
+        return PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($file));
     }
 
     private static function getIcon(int $markerIcon): string
@@ -99,8 +97,10 @@ final class MarkerIcons
         return self::ICON_PATH . self::ICONS[0];
     }
 
-    private static function getUrl(string $file): string
+    public static function getShadowUrl(int $markerIcon): string
     {
-        return PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($file));
+        $isPin = str_starts_with(basename(self::getIcon($markerIcon)), 'map-pin-');
+
+        return self::getUrl(self::ICON_PATH . ($isPin ? 'pin-shadow.svg' : 'marker-shadow.svg'));
     }
 }

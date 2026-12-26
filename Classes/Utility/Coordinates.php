@@ -11,7 +11,7 @@ namespace SYRADEV\RtSimpleosm\Utility;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
@@ -22,6 +22,17 @@ final class Coordinates
 {
     public const MAX_LATITUDE = 90;
     public const MAX_LONGITUDE = 180;
+
+    /**
+     * @return array{0: float, 1: float}|null latitude and longitude, null if one of them is not valid
+     */
+    public static function parse(string $latitude, string $longitude): ?array
+    {
+        $validLatitude = self::normalize($latitude, self::MAX_LATITUDE);
+        $validLongitude = self::normalize($longitude, self::MAX_LONGITUDE);
+
+        return $validLatitude === null || $validLongitude === null ? null : [(float)$validLatitude, (float)$validLongitude];
+    }
 
     /**
      * Accepts a comma or a dot as decimal separator
@@ -36,16 +47,5 @@ final class Coordinates
         }
 
         return $value;
-    }
-
-    /**
-     * @return array{0: float, 1: float}|null latitude and longitude, null if one of them is not valid
-     */
-    public static function parse(string $latitude, string $longitude): ?array
-    {
-        $latitude = self::normalize($latitude, self::MAX_LATITUDE);
-        $longitude = self::normalize($longitude, self::MAX_LONGITUDE);
-
-        return $latitude === null || $longitude === null ? null : [(float)$latitude, (float)$longitude];
     }
 }

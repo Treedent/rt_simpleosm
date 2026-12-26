@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpUnused */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Service;
@@ -11,11 +13,13 @@ namespace SYRADEV\RtSimpleosm\Service;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
 use SYRADEV\RtSimpleosm\Utility\Coordinates;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\RequestFactory;
 
@@ -38,21 +42,30 @@ final class GeocodingService
         private readonly ExtensionConfiguration $extensionConfiguration
     ) {}
 
-    public function isConfigured(): bool
-    {
-        $url = $this->getServiceUrl();
-
-        return preg_match('#^https?://#i', $url) === 1 && str_contains($url, self::PLACEHOLDER);
-    }
-
+    /**
+     * @throws ExtensionConfigurationPathDoesNotExistException
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
+     */
     public function getServiceHost(): string
     {
         return (string)parse_url($this->getServiceUrl(), PHP_URL_HOST);
     }
 
     /**
+     * @throws ExtensionConfigurationPathDoesNotExistException
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
+     */
+    private function getServiceUrl(): string
+    {
+        return trim((string)($this->extensionConfiguration->get('rt_simpleosm')['geocodingServiceUrl'] ?? self::DEFAULT_SERVICE_URL));
+    }
+
+    /**
+     * @param string $address
      * @return list<array{latitude: string, longitude: string, label: string}>
      * @throws \RuntimeException if the service is not configured, not reachable or gives an unexpected answer
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
+     * @throws ExtensionConfigurationPathDoesNotExistException
      */
     public function findCoordinates(string $address): array
     {
@@ -88,9 +101,15 @@ final class GeocodingService
         return $this->parse($data);
     }
 
-    private function getServiceUrl(): string
+    /**
+     * @throws ExtensionConfigurationPathDoesNotExistException
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
+     */
+    public function isConfigured(): bool
     {
-        return trim((string)($this->extensionConfiguration->get('rt_simpleosm')['geocodingServiceUrl'] ?? self::DEFAULT_SERVICE_URL));
+        $url = $this->getServiceUrl();
+
+        return preg_match('#^https?://#i', $url) === 1 && str_contains($url, self::PLACEHOLDER);
     }
 
     private function normalizeAddress(string $address): string

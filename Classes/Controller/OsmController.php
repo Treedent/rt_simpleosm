@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpUnused */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Controller;
@@ -11,7 +13,7 @@ namespace SYRADEV\RtSimpleosm\Controller;
  * For the full copyright and license information, please read the
  * LICENSE.txt file that was distributed with this source code.
  *
- *  (c) 2021 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
+ *  (c) 2026 Regis TEDONE <regis.tedone@gmail.com>, SYRADEV
  *
  ***/
 
@@ -23,8 +25,11 @@ use SYRADEV\RtSimpleosm\Utility\Coordinates;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use SYRADEV\RtSimpleosm\Utility\TileProviders;
 use TYPO3\CMS\Core\Cache\CacheTag;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
@@ -75,6 +80,8 @@ class OsmController extends ActionController
 
     /**
      * action displayMap
+     * @throws AspectNotFoundException
+     * @throws \JsonException
      */
     public function displayMapAction(): ResponseInterface
     {
@@ -310,10 +317,25 @@ class OsmController extends ActionController
         }
 
         // Renders map leaflet script
-        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, true, useNonce: true);
+        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, useNonce: true);
         $this->view->assign('cUid', $cUid);
 
         return $this->htmlResponse();
+    }
+
+    /**
+     * Uid of the content element, with a number if it is displayed several times on the page ("Insert records")
+     */
+    private function getMapId(): string
+    {
+        $uid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
+        $pageInformation = $this->request->getAttribute('frontend.page.information');
+        if ($pageInformation === null) {
+            return (string)$uid;
+        }
+        $count = $this->mapCounter->count($pageInformation, $uid);
+
+        return $uid . ($count > 1 ? '_' . $count : '');
     }
 
     /**
@@ -321,7 +343,12 @@ class OsmController extends ActionController
      */
     private function addAssets(bool $fullScreen, bool $miniMap, bool $captionMenu, bool $clusterMarkers, bool $gestureHandling): void
     {
-        $useCdn = !empty($this->extensionConfiguration->get('rt_simpleosm')['useCdn']);
+        $useCdn = false;
+        try {
+            $useCdn = !empty($this->extensionConfiguration->get('rt_simpleosm')['useCdn']);
+        } catch (ExtensionConfigurationExtensionNotConfiguredException|ExtensionConfigurationPathDoesNotExistException) {
+            // Nothing is configured yet: Leaflet is loaded from the website itself, the default of the option
+        }
         $libraries = array_keys(array_filter([
             'leaflet' => true,
             'fullscreen' => $fullScreen,
@@ -361,6 +388,36 @@ class OsmController extends ActionController
     }
 
     /**
+     * Keeps a dimension entered by an editor from leaving its CSS declaration
+     */
+    private function sanitizeCssValue(string $setting, string $default): string
+    {
+        $value = trim((string)preg_replace('#[^\w\s.,%()+*/-]#', '', (string)($this->settings[$setting] ?? '')));
+
+        // An open comment or bracket would also swallow the rules that follow
+        $isClosed = preg_match('#^((?:[^()]|\((?1)\))*)$#', $value) === 1 && !str_contains($value, '/*') && !str_contains($value, '*/');
+        if ($value === '' || !$isClosed) {
+            return $default;
+        }
+
+        // A number without unit is not valid in CSS
+        return is_numeric($value) ? $value . 'px' : $value;
+    }
+
+    private function translate(string $key): string
+    {
+        return (string)LocalizationUtility::translate($key, 'RtSimpleosm');
+    }
+
+    /**
+     * @throws \JsonException
+     */
+    private function encode(mixed $data): string
+    {
+        return json_encode($data, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    }
+
+    /**
      * Returns marker popup content: Leaflet inserts it as HTML
      */
     private function getPopupContent(Osm $marker, int $popupOptions): string
@@ -385,47 +442,5 @@ class OsmController extends ActionController
         $title = trim($marker->getTitle());
 
         return $title !== '' ? $title : (string)preg_replace('/\s*\R\s*/', ', ', trim($marker->getAddress()));
-    }
-
-    /**
-     * Uid of the content element, with a number if it is displayed several times on the page ("Insert records")
-     */
-    private function getMapId(): string
-    {
-        $uid = (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0);
-        $pageInformation = $this->request->getAttribute('frontend.page.information');
-        if ($pageInformation === null) {
-            return (string)$uid;
-        }
-        $count = $this->mapCounter->count($pageInformation, $uid);
-
-        return $uid . ($count > 1 ? '_' . $count : '');
-    }
-
-    /**
-     * Keeps a dimension entered by an editor from leaving its CSS declaration
-     */
-    private function sanitizeCssValue(string $setting, string $default): string
-    {
-        $value = trim((string)preg_replace('#[^\w\s.,%()+*/-]#', '', (string)($this->settings[$setting] ?? '')));
-
-        // An open comment or bracket would also swallow the rules that follow
-        $isClosed = preg_match('#^((?:[^()]|\((?1)\))*)$#', $value) === 1 && !str_contains($value, '/*') && !str_contains($value, '*/');
-        if ($value === '' || !$isClosed) {
-            return $default;
-        }
-
-        // A number without unit is not valid in CSS
-        return is_numeric($value) ? $value . 'px' : $value;
-    }
-
-    private function encode(mixed $data): string
-    {
-        return json_encode($data, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
-    }
-
-    private function translate(string $key): string
-    {
-        return (string)LocalizationUtility::translate($key, 'RtSimpleosm');
     }
 }
