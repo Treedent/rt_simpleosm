@@ -5,7 +5,7 @@
 ### Update from version 6
 
 1. Update the extension together with TYPO3 14.3 or higher.
-2. Run `vendor/bin/typo3 extension:setup`.
+2. Run `vendor/bin/typo3 extension:setup`. It adds the column `l10n_source` to the map records.
 3. Flush the TYPO3 and PHP caches.
 
 Check these points:
@@ -17,6 +17,7 @@ Check these points:
 ### Added
 
 - Compatibility with TYPO3 14.3 LTS (PHP 8.2 to 8.5).
+- Translations of map records keep the record they were made from (`l10n_source`).
 
 ### Changed
 
