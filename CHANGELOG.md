@@ -18,7 +18,6 @@ Check these points:
 ### Added
 
 - Compatibility with TYPO3 14.3 LTS (PHP 8.2 to 8.5).
-- Functional tests.
 - Translations of map records keep the record they were made from (`l10n_source`).
 
 ### Changed
