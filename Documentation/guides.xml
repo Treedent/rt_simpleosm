@@ -13,5 +13,5 @@
                interlink-shortcode="syradev/rt_simpleosm"
                typo3-core-preferred="14.3"
     />
-    <project title="Simple OpenStreetMap" version="7.0" release="7.0.0" copyright="since 2019 by SYRADEV"/>
+    <project title="Simple OpenStreetMap" version="7.0" release="7.0.1" copyright="since 2019 by SYRADEV"/>
 </guides>

@@ -36,7 +36,7 @@
     "extra": {
         "typo3/cms": {
             "extension-key": "rt_simpleosm",
-            "version": "7.0.0",
+            "version": "7.0.1",
             "Package": {
                 "providesPackages": {}
             }

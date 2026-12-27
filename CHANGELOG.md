@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.0.1 - 2026-12-27
+
+### Changed
+
+- The automated tests and their configuration are no longer part of the extension.
+
 ## 7.0.0 - 2026-12-27
 
 ### Update from version 6
