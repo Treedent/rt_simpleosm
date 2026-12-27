@@ -58,8 +58,6 @@ The button that finds coordinates sends the address, from the TYPO3 server, to t
 
 ## Development
 
-The automated tests are in the branch `dev`.
-
 Report problems in the [issue tracker](https://github.com/Treedent/rt_simpleosm/issues).
 
 ## Licence
