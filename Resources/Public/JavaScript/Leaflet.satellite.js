@@ -24,12 +24,14 @@ L.Control.Satellite = L.Control.extend({
     this._updateTitle();
     L.DomEvent.disableClickPropagation(container);
     L.DomEvent.on(this._link, 'click', this._onClick, this);
+    L.DomEvent.on(this._link, 'keydown', this._onKeyDown, this);
 
     return container;
   },
 
   onRemove: function () {
     L.DomEvent.off(this._link, 'click', this._onClick, this);
+    L.DomEvent.off(this._link, 'keydown', this._onKeyDown, this);
   },
 
   toggle: function () {
@@ -46,6 +48,13 @@ L.Control.Satellite = L.Control.extend({
   _onClick: function (event) {
     L.DomEvent.preventDefault(event);
     this.toggle();
+  },
+
+  // A link only reacts to Enter, a button also to the space bar
+  _onKeyDown: function (event) {
+    if (event.key === ' ' && !event.repeat) {
+      this._onClick(event);
+    }
   },
 
   _updateTitle: function () {
