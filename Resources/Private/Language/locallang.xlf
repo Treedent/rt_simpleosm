@@ -6,6 +6,9 @@
 			<trans-unit id="map.label.close" resname="map.label.close">
 				<source>Close</source>
 			</trans-unit>
+			<trans-unit id="map.label.closePopup" resname="map.label.closePopup">
+				<source>Close popup</source>
+			</trans-unit>
 			<trans-unit id="map.label.cluster" resname="map.label.cluster">
 				<source>%s markers</source>
 			</trans-unit>
@@ -21,6 +24,9 @@
 			<trans-unit id="map.label.gestureTouch" resname="map.label.gestureTouch">
 				<source>Use two fingers to move the map</source>
 			</trans-unit>
+			<trans-unit id="map.label.hideMiniMap" resname="map.label.hideMiniMap">
+				<source>Hide mini map</source>
+			</trans-unit>
 			<trans-unit id="map.label.map" resname="map.label.map">
 				<source>Map</source>
 			</trans-unit>
@@ -32,6 +38,9 @@
 			</trans-unit>
 			<trans-unit id="map.label.satelliteView" resname="map.label.satelliteView">
 				<source>Satellite view</source>
+			</trans-unit>
+			<trans-unit id="map.label.showMiniMap" resname="map.label.showMiniMap">
+				<source>Show mini map</source>
 			</trans-unit>
 			<trans-unit id="map.label.viewFullscreen" resname="map.label.viewFullscreen">
 				<source>View Fullscreen</source>

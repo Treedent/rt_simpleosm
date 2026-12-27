@@ -37,6 +37,7 @@ Check these points:
 - The label of the button that finds the coordinates is displayed again in map records.
 - A map that cannot be displayed does not stop the other maps of the page.
 - The satellite button also reacts to the space bar.
+- The buttons of the popup and of the mini map are translated.
 
 ### Removed
 

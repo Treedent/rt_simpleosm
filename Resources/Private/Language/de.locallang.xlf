@@ -7,6 +7,10 @@
 				<source>Close</source>
 				<target>Schließen</target>
 			</trans-unit>
+			<trans-unit id="map.label.closePopup" resname="map.label.closePopup">
+				<source>Close popup</source>
+				<target>Popup schließen</target>
+			</trans-unit>
 			<trans-unit id="map.label.cluster" resname="map.label.cluster">
 				<source>%s markers</source>
 				<target>%s Marker</target>
@@ -27,6 +31,10 @@
 				<source>Use two fingers to move the map</source>
 				<target>Verschieben Sie die Karte mit zwei Fingern</target>
 			</trans-unit>
+			<trans-unit id="map.label.hideMiniMap" resname="map.label.hideMiniMap">
+				<source>Hide mini map</source>
+				<target>Minikarte ausblenden</target>
+			</trans-unit>
 			<trans-unit id="map.label.map" resname="map.label.map">
 				<source>Map</source>
 				<target>Karte</target>
@@ -42,6 +50,10 @@
 			<trans-unit id="map.label.satelliteView" resname="map.label.satelliteView">
 				<source>Satellite view</source>
 				<target>Satellitenansicht</target>
+			</trans-unit>
+			<trans-unit id="map.label.showMiniMap" resname="map.label.showMiniMap">
+				<source>Show mini map</source>
+				<target>Minikarte einblenden</target>
 			</trans-unit>
 			<trans-unit id="map.label.viewFullscreen" resname="map.label.viewFullscreen">
 				<source>View Fullscreen</source>

@@ -195,13 +195,19 @@ class OsmController extends ActionController
                 'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon(), $this->request),
             ], $markers),
             'showMarkers' => $popupOptions > 0,
-            'miniMap' => $displayMiniMap,
+            'closePopupLabel' => $this->translate('map.label.closePopup'),
         ];
         if ($displayZoomButtons) {
             $configuration['zoomControl'] = [
                 'zoomInTitle' => $this->translate('map.label.zoomIn'),
                 'zoomOutTitle' => $this->translate('map.label.zoomOut'),
                 'position' => 'topleft',
+            ];
+        }
+        if ($displayMiniMap) {
+            $configuration['miniMap'] = [
+                'hideText' => $this->translate('map.label.hideMiniMap'),
+                'showText' => $this->translate('map.label.showMiniMap'),
             ];
         }
         if ($clusterMarkers) {

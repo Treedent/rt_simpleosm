@@ -77,6 +77,9 @@
 
     const map = L.map(element, config.mapOptions);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    map.on('popupopen', ({ popup }) => {
+      popup.getElement().querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', config.closePopupLabel);
+    });
     const layers = createLayers(config.layers);
     layers.forEach((layer) => layer.addTo(map));
 
@@ -97,7 +100,7 @@
 
     let miniMap = null;
     if (config.miniMap) {
-      miniMap = new L.Control.MiniMap(createLayers(config.layers)[0], { toggleDisplay: true }).addTo(map);
+      miniMap = new L.Control.MiniMap(createLayers(config.layers)[0], { toggleDisplay: true, strings: config.miniMap }).addTo(map);
     }
     followContainerSize(map, miniMap, fitMarkers);
 
