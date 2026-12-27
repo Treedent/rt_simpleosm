@@ -2,7 +2,10 @@
  * Displays the maps of the extension rt_simpleosm.
  *
  * Each map is an element with the id "map_<id>" and its configuration, in JSON, in the attribute "data-rt-simpleosm".
- * The Leaflet map and its markers are available to other scripts as window['map_<id>'] and window['mapMarkers_<id>'].
+ * A map is created when it is about to be displayed: until then, the visitor does not contact its map server.
+ *
+ * The Leaflet map and its markers are then available to other scripts as window['map_<id>'] and window['mapMarkers_<id>'],
+ * and in the "detail" of the event "rt-simpleosm:ready" of the element.
  */
 (() => {
   const createLayers = (layers) => layers.map(({ url, options }) => L.tileLayer(url, options));
@@ -55,21 +58,9 @@
     }).observe(map.getContainer());
   }
 
-  function connectCaptionMenu(id, map, group, markers, isClustered) {
-    document.querySelectorAll(`[id^="mapMarker-${id}-"]`).forEach((link) => {
-      const marker = markers[Number(link.id.split('-').pop())];
-      link.addEventListener('click', () => {
-        if (isClustered) {
-          // A marker inside a cluster has to be revealed before its popup can be opened
-          group.zoomToShowLayer(marker, () => marker.openPopup());
-        } else {
-          marker.openPopup();
-          map.setView(marker.getLatLng());
-        }
-      });
-    });
-  }
-
+  /**
+   * @returns {function(number): void} opens the popup of the marker with this position in the configuration
+   */
   function createMap(element) {
     const config = JSON.parse(element.dataset.rtSimpleosm);
     const id = element.id.replace('map_', '');
@@ -116,17 +107,52 @@
       }).addTo(map);
     }
 
-    connectCaptionMenu(id, map, group, markers, isClustered);
     window[`map_${id}`] = map;
     window[`mapMarkers_${id}`] = markers;
+    element.dispatchEvent(new CustomEvent('rt-simpleosm:ready', { bubbles: true, detail: { map, markers } }));
+
+    return (index) => {
+      const marker = markers[index];
+      if (isClustered) {
+        // A marker inside a cluster has to be revealed before its popup can be opened
+        group.zoomToShowLayer(marker, () => marker.openPopup());
+      } else {
+        marker.openPopup();
+        map.setView(marker.getLatLng());
+      }
+    };
   }
 
-  document.querySelectorAll('[data-rt-simpleosm]').forEach((element) => {
-    try {
-      createMap(element);
-    } catch (error) {
-      // The other maps of the page are still displayed
-      console.error(`rt_simpleosm: ${element.id} cannot be displayed`, error);
+  const createdMaps = new Map();
+
+  /** Creates the map the first time only */
+  function getMap(element) {
+    if (!createdMaps.has(element)) {
+      let openMarker = null;
+      try {
+        openMarker = createMap(element);
+      } catch (error) {
+        // The other maps of the page are still displayed
+        console.error(`rt_simpleosm: ${element.id} cannot be displayed`, error);
+      }
+      createdMaps.set(element, openMarker);
     }
+
+    return createdMaps.get(element);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+      observer.unobserve(target);
+      getMap(target);
+    });
+  }, { rootMargin: '300px' });
+
+  document.querySelectorAll('[data-rt-simpleosm]').forEach((element) => {
+    observer.observe(element);
+    document.querySelectorAll(`[id^="mapMarker-${element.id.replace('map_', '')}-"]`).forEach((link) => {
+      // The menu can be reached before the map
+      link.addEventListener('click', () => getMap(element)?.(Number(link.id.split('-').pop())));
+    });
   });
 })();

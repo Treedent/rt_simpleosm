@@ -78,6 +78,23 @@ To adapt the HTML, copy the Fluid templates and set your paths. With the site se
 Keep the attributes `id` and `data-rt-simpleosm` of the map, and the attribute `id` of the entries of the caption menu:
 the JavaScript needs them. The files can end with `.fluid.html`, like those of the extension, or with `.html`.
 
+..  _admin-javascript:
+
+Own JavaScript
+==============
+
+A map is created when the visitor is about to see it. Its element then sends the event `rt-simpleosm:ready`, with the Leaflet map
+and its markers. Load your script before the end of the page, so that it does not miss the event:
+
+..  code-block:: javascript
+
+    document.addEventListener('rt-simpleosm:ready', (event) => {
+      const { map, markers } = event.detail;
+      map.on('click', () => console.log(event.target.id, markers.length));
+    });
+
+From then on, they are also available as `window['map_<uid>']` and `window['mapMarkers_<uid>']`, with the uid of the content element.
+
 ..  _admin-tt-address:
 
 Address records (tt_address)
@@ -131,7 +148,7 @@ Privacy
 
 The browser of each visitor contacts:
 
-*   the server of the selected map style, which provides the map images,
+*   the server of the selected map style, which provides the map images, when the map is about to be displayed on the screen,
 *   server.arcgisonline.com (or tile.openstreetmap.org if the style is already ESRI World Imagery), only if the visitor clicks
     on the satellite button,
 *   cdnjs.cloudflare.com, cdn.jsdelivr.net and api.mapbox.com, only if `useCdn` is on and the option needs them.

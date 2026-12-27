@@ -47,7 +47,7 @@ Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: after th
 
 ## Privacy
 
-The browser of the visitor loads the map images from the server of the selected map style. Leaflet is loaded from your own server, unless you turn on the option "Use CDN" of the extension configuration.
+The browser of the visitor loads the map images from the server of the selected map style, when the map is about to be displayed on the screen. Leaflet is loaded from your own server, unless you turn on the option "Use CDN" of the extension configuration.
 
 The button that finds coordinates sends the address, from the TYPO3 server, to the online service chosen by the editor: Photon, swisstopo or Géoplateforme. You can set your own service instead, or disable the button.
 
