@@ -23,7 +23,9 @@ use TYPO3\CMS\Core\Page\JavaScriptModuleInstruction;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
- * Button that fills the latitude and longitude fields from the address field
+ * Button that fills the latitude and longitude fields from the address
+ *
+ * Used as a field of the map records and as a wizard of the latitude field of tt_address.
  */
 class RtGPSCoodinates extends AbstractFormElement
 {
@@ -38,6 +40,11 @@ class RtGPSCoodinates extends AbstractFormElement
     {
         $result = $this->initializeResultArray();
 
+        // Translations have the position of the original record
+        if (!empty($this->data['defaultLanguageRow'])) {
+            return $result;
+        }
+
         if (!$this->geocodingService->isConfigured()) {
             $result['html'] = '<div class="alert alert-info">' . $this->label('notConfigured') . '</div>';
 
@@ -47,6 +54,7 @@ class RtGPSCoodinates extends AbstractFormElement
         $attributes = [
             'data-rt-simpleosm-geocoder' => '',
             'data-record' => 'data[' . $this->data['tableName'] . '][' . $this->data['databaseRow']['uid'] . ']',
+            'data-address-fields' => json_encode($this->data['renderData']['fieldWizardOptions']['addressFields'] ?? [['address']], JSON_THROW_ON_ERROR),
         ];
         foreach (['searching', 'found', 'severalFound', 'notFound', 'emptyAddress', 'error'] as $message) {
             $attributes['data-message-' . strtolower($message)] = $this->getLanguageService()->sL(self::LABELS . $message);

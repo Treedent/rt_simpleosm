@@ -24,6 +24,7 @@ Check these points:
   - TopPlusOpen Light, in colour and in grey: detailed in Europe
   - Plan IGN: France only
   - swisstopo national map: Switzerland only
+- Button in the address records (tt_address) to fill in the coordinates from the street, postcode, town, region and country.
 - Site set `syradev/rt-simpleosm`, with the paths of the templates in the site settings. The static template is still available.
 
 ### Changed

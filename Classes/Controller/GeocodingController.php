@@ -38,7 +38,8 @@ final readonly class GeocodingController
 
     public function searchAction(ServerRequestInterface $request): ResponseInterface
     {
-        if (!$this->getBackendUser()->check('tables_modify', 'tx_rtsimpleosm_domain_model_osm')) {
+        $backendUser = $this->getBackendUser();
+        if (!$backendUser->check('tables_modify', 'tx_rtsimpleosm_domain_model_osm') && !$backendUser->check('tables_modify', 'tt_address')) {
             return new JsonResponse(['success' => false, 'results' => []], 403);
         }
 

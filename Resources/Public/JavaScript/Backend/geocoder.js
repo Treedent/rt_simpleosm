@@ -1,5 +1,5 @@
 /**
- * "Get coordinates" button of the map records: fills latitude and longitude from the address.
+ * "Get coordinates" button of the map and address records: fills latitude and longitude from the address.
  */
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
 
@@ -14,6 +14,17 @@ function setField(record, name, value) {
   input.value = value;
   // Lets FormEngine update the hidden field, the validation and the "changed" state
   input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function findAddressField(record, name) {
+  return document.querySelector(`[name="${CSS.escape(`${record}[${name}]`)}"]`);
+}
+
+function getAddress(record, lines) {
+  return lines
+    .map((names) => names.map((name) => findAddressField(record, name)?.value.trim() ?? '').filter(Boolean).join(' '))
+    .filter(Boolean)
+    .join('\n');
 }
 
 function showMessage(status, type, text) {
@@ -55,17 +66,17 @@ function select(container, results, selected) {
 async function search(container, button) {
   const status = container.querySelector('[role="status"]');
   const messages = container.dataset;
-  const address = document.querySelector(`[name="${CSS.escape(`${messages.record}[address]`)}"]`);
-  if (address === null || address.value.trim() === '') {
+  const address = getAddress(messages.record, JSON.parse(messages.addressFields));
+  if (address === '') {
     showMessage(status, 'warning', messages.messageEmptyaddress);
-    address?.focus();
+    findAddressField(messages.record, 'address')?.focus();
     return;
   }
 
   button.disabled = true;
   showMessage(status, 'info', messages.messageSearching);
   try {
-    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.rt_simpleosm_geocode).post({ address: address.value });
+    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.rt_simpleosm_geocode).post({ address });
     const { success, results } = await response.resolve();
     if (!success) {
       showMessage(status, 'danger', messages.messageError);

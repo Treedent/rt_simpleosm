@@ -17,5 +17,13 @@ if (ExtensionManagementUtility::isLoaded('tt_address')) {
             'config' => MarkerIcons::getTcaConfiguration(),
         ],
     ]);
+    // "Get coordinates" button. Below the latitude field, it is displayed only to users who can edit this field.
+    $GLOBALS['TCA']['tt_address']['columns']['latitude']['config']['fieldWizard']['rtGPSCoordinates'] = [
+        'renderType' => 'rtGPSCoordinates',
+        'options' => [
+            // One line of the address per list
+            'addressFields' => [['address'], ['zip', 'city'], ['region'], ['country']],
+        ],
+    ];
     ExtensionManagementUtility::addToAllTCAtypes('tt_address', 'markericon', '', 'after:longitude');
 }

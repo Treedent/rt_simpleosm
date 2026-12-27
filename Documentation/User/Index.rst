@@ -112,9 +112,13 @@ If the extension tt_address is installed, its records can be selected like map r
 *   the latitude and longitude. An address without them is not displayed,
 *   the marker icon, next to the coordinates.
 
+To fill in the coordinates, type the address, then click on :guilabel:`Get coordinates from the address`, below the latitude.
+The street, ZIP code, city, region and country are used. The button is displayed to users who can edit the latitude,
+and not in translations.
+
 ..  attention::
 
-    Type the coordinates of an address record with a dot (46.1996). With a comma, tt_address stores a wrong value.
+    If you type the coordinates of an address record by hand, use a dot (46.1996). With a comma, tt_address stores a wrong value.
 
 ..  _user-missing-map:
 
