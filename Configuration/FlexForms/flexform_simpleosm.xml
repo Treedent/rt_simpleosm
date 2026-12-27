@@ -197,6 +197,10 @@
 								<type>number</type>
 								<size>10</size>
 								<default>16</default>
+								<range>
+									<lower>0</lower>
+									<upper>18</upper>
+								</range>
 								<required>1</required>
 							</config>
 					</settings.Zoom>
