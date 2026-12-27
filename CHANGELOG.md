@@ -10,6 +10,7 @@
 
 Check these points:
 
+- Does your website have its own template `DisplayMap.html`? Add the attribute `data-rt-simpleosm="{configuration}"` to the element of the map, otherwise the map is not displayed.
 - Updating from version 5 or older? Follow the notes of version 6.0.0 too. Run the upgrade wizard `rtSimpleosmPluginToContentElement` before you remove unused database columns: it needs the column `list_type`, which TYPO3 14 does not use any more.
 - Your own PHP code that calls `MarkerIcons::getIconUrl()` or `MarkerIcons::getShadowUrl()` must now give the request as second argument.
 
@@ -20,6 +21,7 @@ Check these points:
 ### Changed
 
 - Built on the TYPO3 14 APIs: system resources for the URLs of icons and images, Record API in the preview of the content element, FlexForm registered with the plugin, upgrade wizard of the core.
+- The JavaScript of the maps is in a file, `simpleosm.js`, instead of the page. The configuration of each map is in the attribute `data-rt-simpleosm`.
 - The preview of the content element only shows the records of the tables the editor has access to.
 - The URLs of the marker icons change when the files change, so browsers do not keep an old version.
 - The system extension Install (`typo3/cms-install`) is no longer required.

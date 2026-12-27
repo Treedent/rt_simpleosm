@@ -128,11 +128,7 @@ class OsmController extends ActionController
                 return $this->htmlResponse('');
             }
             $this->pageRenderer->addCssFile(self::CSS_PATH . 'osmalert.css');
-            $this->pageRenderer->addJsFooterInlineCode(
-                'rtSimpleosmAlert',
-                'document.querySelectorAll(".osmalert .closebtn").forEach(function(button) { button.addEventListener("click", function() { button.parentElement.remove(); }); });',
-                csp: true
-            );
+            $this->pageRenderer->addJsFooterFile(self::JS_PATH . 'osmalert.js');
             $this->view->assign('noValidMapRecordSelected', true);
 
             return $this->htmlResponse();
@@ -146,7 +142,6 @@ class OsmController extends ActionController
         $clusterMarkers = !empty($this->settings['ClusterMarkers']);
         $gestureHandling = !empty($this->settings['GestureHandling']);
         $scrollWheelZoom = !empty($this->settings['ScrollWheelZoom']);
-        $zoom = (int)($this->settings['Zoom'] ?? 16);
         $popupOptions = (int)($this->settings['PopupOptions'] ?? 0);
 
         $cUid = $this->getMapId();
@@ -167,16 +162,6 @@ class OsmController extends ActionController
             csp: true
         );
 
-        $this->pageRenderer->addCssInlineBlock(
-            'rtSimpleosmGreyscale',
-            '.' . TileProviders::GREYSCALE_CLASS . ' { filter: grayscale(1); }',
-            csp: true
-        );
-
-        $map = 'window[\'map_' . $cUid . '\']';
-        $mapMarkers = 'window[\'mapMarkers_' . $cUid . '\']';
-
-        // Define map and tile layers
         $mapOptions = [
             'zoomControl' => false,
             'minZoom' => $tileProvider['minZoom'],
@@ -196,136 +181,55 @@ class OsmController extends ActionController
                 'duration' => 1000,
             ];
         }
-        $leafletScript = '
-            ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $this->encode($mapOptions) . ');
-            ' . $map . '.attributionControl.setPrefix(\'<a href="https://leafletjs.com">Leaflet</a>\');
-        ';
-        $leafletScript .= '
-            const tileLayers_' . $cUid . ' = ' . $this->getTileLayersScript($tileProvider['layers']) . ';
-            tileLayers_' . $cUid . '.forEach(function(layer) { layer.addTo(' . $map . '); });
-        ';
 
-        // Zoom control options
+        // Read by simpleosm.js
+        $configuration = [
+            'mapOptions' => $mapOptions,
+            'layers' => $this->getLayers($tileProvider['layers']),
+            'zoom' => (int)($this->settings['Zoom'] ?? 16),
+            'markers' => array_map(fn(Osm $marker): array => [
+                'latlng' => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()),
+                'popup' => $this->getPopupContent($marker, $popupOptions),
+                'title' => $this->getLabel($marker),
+                'icon' => MarkerIcons::getIconUrl($marker->getMarkericon(), $this->request),
+                'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon(), $this->request),
+            ], $markers),
+            'showMarkers' => $popupOptions > 0,
+            'miniMap' => $displayMiniMap,
+        ];
         if ($displayZoomButtons) {
-            $zoomOptions = $this->encode([
+            $configuration['zoomControl'] = [
                 'zoomInTitle' => $this->translate('map.label.zoomIn'),
                 'zoomOutTitle' => $this->translate('map.label.zoomOut'),
                 'position' => 'topleft',
-            ]);
-            $leafletScript .= '
-                L.control.zoom(' . $zoomOptions . ').addTo(' . $map . ');
-            ';
+            ];
         }
-
-        // Add markers
-        $markersData = array_map(fn(Osm $marker): array => [
-            'latlng' => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()),
-            'popup' => $this->getPopupContent($marker, $popupOptions),
-            'title' => $this->getLabel($marker),
-            'icon' => MarkerIcons::getIconUrl($marker->getMarkericon(), $this->request),
-            'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon(), $this->request),
-        ], $markers);
-        $group = $clusterMarkers
-            ? 'new L.MarkerClusterGroup({clusterLabel: function(cluster) { return ' . $this->encode($this->translate('map.label.cluster')) . '.replace("%s", cluster.getChildCount()); }})'
-            : 'new L.featureGroup([])';
-        $fitBounds = $map . '.fitBounds(group_' . $cUid . '.getBounds(), {padding: [25,25], maxZoom: ' . $zoom . ', animate: false})';
-        $leafletScript .= '
-            let group_' . $cUid . ' = ' . $group . ';
-            ' . $mapMarkers . ' = [];
-            for (const marker of ' . $this->encode($markersData) . ') {
-                let LeafIcon = L.Icon.extend({ options: { shadowUrl: marker.shadow, iconSize: [25, 41], shadowSize: [60, 74], iconAnchor: [12, 41], shadowAnchor: [31, 51], popupAnchor: [0, -40] } });
-                let customMarker = new LeafIcon({iconUrl: marker.icon});
-                let mapMarker = new L.marker(marker.latlng, {icon: customMarker, alt: marker.title, interactive: marker.popup !== "", keyboard: marker.popup !== ""});
-                if (marker.popup !== "") {
-                    mapMarker.bindPopup(marker.popup);
-                }
-                group_' . $cUid . '.addLayer(mapMarker);
-                ' . $mapMarkers . '.push(mapMarker);
-            }
-            ' . $fitBounds . ($popupOptions > 0 ? '.addLayer(group_' . $cUid . ')' : '') . ';
-        ';
-
-        if ($displayMiniMap) {
-            [$tileUrl, $tileOptions] = $tileProvider['layers'][0];
-            $leafletScript .= '
-                let miniMap_' . $cUid . ' = new L.Control.MiniMap(new L.TileLayer(' . $this->encode($tileUrl) . ', ' . $this->encode((object)$tileOptions) . '), {toggleDisplay: true}).addTo(' . $map . ');
-            ';
+        if ($clusterMarkers) {
+            $configuration['clusterLabel'] = $this->translate('map.label.cluster');
         }
-
-        // The map follows the size of its container, which is zero in a closed tab or accordion.
-        // Its markers are centred again until the view is changed, by the visitor for example.
-        $leafletScript .= '
-            {
-                const map = ' . $map . ';
-                let center = map.getCenter();
-                let zoom = map.getZoom();
-                let timer;
-                new ResizeObserver(function() {
-                    clearTimeout(timer);
-                    timer = setTimeout(function() {
-                        const container = map.getContainer();
-                        if (container.clientWidth === 0 || container.clientHeight === 0) {
-                            return;
-                        }
-                        // Leaflet moves the centre by some pixels when it adapts to a new size
-                        const isUnchanged = map.getZoom() === zoom && map.project(center).distanceTo(map.project(map.getCenter())) < 10;
-                        map.invalidateSize(false);
-                        ' . ($displayMiniMap ? 'miniMap_' . $cUid . '._miniMap.invalidateSize(false);' : '') . '
-                        if (isUnchanged) {
-                            ' . $fitBounds . ';
-                            center = map.getCenter();
-                            zoom = map.getZoom();
-                        }
-                    }, 100);
-                }).observe(map.getContainer());
-            }
-        ';
-
-        // Add full screen button
         if ($displayFullScreenButton) {
-            $fullscreenOptions = $this->encode([
+            $configuration['fullscreen'] = [
                 'title' => [
                     'false' => $this->translate('map.label.viewFullscreen'),
                     'true' => $this->translate('map.label.exitFullscreen'),
                 ],
-            ]);
-            $leafletScript .= '
-                ' . $map . '.addControl(new L.Control.Fullscreen(' . $fullscreenOptions . '));
-            ';
+            ];
         }
-
-        // Add satellite button, below the full screen button
         if ($displaySatelliteButton) {
             $isSatellite = $mapStyle === TileProviders::SATELLITE;
             $satelliteTitle = $this->translate('map.label.satelliteView');
             $mapTitle = $this->translate('map.label.mapView');
             $alternative = TileProviders::get($isSatellite ? TileProviders::DEFAULT : TileProviders::SATELLITE);
-            $leafletScript .= '
-                new L.Control.Satellite({
-                    layers: tileLayers_' . $cUid . ',
-                    alternativeLayers: ' . $this->getTileLayersScript($alternative['layers']) . ',
-                    title: ' . $this->encode([
-                'false' => $isSatellite ? $mapTitle : $satelliteTitle,
-                'true' => $isSatellite ? $satelliteTitle : $mapTitle,
-            ]) . '
-                }).addTo(' . $map . ');
-            ';
+            $configuration['satellite'] = [
+                'layers' => $this->getLayers($alternative['layers']),
+                'title' => [
+                    'false' => $isSatellite ? $mapTitle : $satelliteTitle,
+                    'true' => $isSatellite ? $satelliteTitle : $mapTitle,
+                ],
+            ];
         }
 
-        // Add external caption menu
         if ($displayCaptionMenu) {
-            // A marker inside a cluster has to be revealed before its popup can be opened
-            $showMarker = $clusterMarkers
-                ? 'group_' . $cUid . '.zoomToShowLayer(' . $mapMarkers . '[index], function() { ' . $mapMarkers . '[index].openPopup(); });'
-                : $mapMarkers . '[index].openPopup(); ' . $map . '.setView(' . $mapMarkers . '[index].getLatLng());';
-            $leafletScript .= '
-                document.querySelectorAll(\'[id^="mapMarker-' . $cUid . '-"]\').forEach(function(captionLink) {
-                    const index = Number(captionLink.id.split("-").pop());
-                    captionLink.addEventListener("click", function() {
-                        ' . $showMarker . '
-                    });
-                });
-            ';
             $this->view->assignMultiple([
                 'displayCaptionMenu' => '1',
                 'popupOptions' => $popupOptions,
@@ -338,9 +242,10 @@ class OsmController extends ActionController
             ]);
         }
 
-        // Renders map leaflet script
-        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, csp: true);
-        $this->view->assign('cUid', $cUid);
+        $this->view->assignMultiple([
+            'cUid' => $cUid,
+            'configuration' => json_encode($configuration, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        ]);
 
         return $this->htmlResponse();
     }
@@ -362,15 +267,11 @@ class OsmController extends ActionController
 
     /**
      * @param list<array{0: string, 1: array<string, mixed>}> $layers URL and options
-     * @return string JavaScript list of Leaflet layers, not yet on a map
-     * @throws \JsonException
+     * @return list<array{url: string, options: object}>
      */
-    private function getTileLayersScript(array $layers): string
+    private function getLayers(array $layers): array
     {
-        return '[' . implode(', ', array_map(
-            fn(array $layer): string => 'L.tileLayer(' . $this->encode($layer[0]) . ', ' . $this->encode((object)$layer[1]) . ')',
-            $layers
-        )) . ']';
+        return array_map(static fn(array $layer): array => ['url' => $layer[0], 'options' => (object)$layer[1]], $layers);
     }
 
     /**
@@ -423,6 +324,10 @@ class OsmController extends ActionController
         if ($captionMenu) {
             $this->pageRenderer->addCssFile(self::CSS_PATH . 'captionmenu.css');
         }
+
+        // Files are printed after libraries: Leaflet and its plugins are loaded first
+        $this->pageRenderer->addCssFile(self::CSS_PATH . 'simpleosm.css');
+        $this->pageRenderer->addJsFooterFile(self::JS_PATH . 'simpleosm.js');
     }
 
     /**
@@ -445,14 +350,6 @@ class OsmController extends ActionController
     private function translate(string $key): string
     {
         return (string)LocalizationUtility::translate($key, 'RtSimpleosm');
-    }
-
-    /**
-     * @throws \JsonException
-     */
-    private function encode(mixed $data): string
-    {
-        return json_encode($data, JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
     /**

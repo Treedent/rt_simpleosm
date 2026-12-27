@@ -9,7 +9,7 @@
                 </div>
             </f:then>
             <f:else>
-                <div id="map_{cUid}" role="region" aria-label="{f:translate(key: 'map.label.map')}"></div>
+                <div id="map_{cUid}" data-rt-simpleosm="{configuration}" role="region" aria-label="{f:translate(key: 'map.label.map')}"></div>
                 <f:if condition="{displayCaptionMenu}=='1'">
                     <f:then>
                         <f:if condition="{popupOptions} > 0">

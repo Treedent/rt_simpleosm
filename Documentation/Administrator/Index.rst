@@ -75,7 +75,8 @@ To adapt the HTML, copy the Fluid templates and set your paths. With the site se
         layoutRootPath = EXT:my_sitepackage/Resources/Private/Layouts/RtSimpleosm/
     }
 
-Keep the attributes `id` of the map and of the caption menu: the JavaScript needs them.
+Keep the attributes `id` and `data-rt-simpleosm` of the map, and the attribute `id` of the entries of the caption menu:
+the JavaScript needs them.
 
 ..  _admin-tt-address:
 
@@ -145,7 +146,7 @@ Content Security Policy
 
 If the feature `security.frontend.enforceContentSecurityPolicy` is enabled, allow the servers used by the maps.
 Keep only the map servers of the styles you use, with `https://server.arcgisonline.com` and `https://*.openstreetmap.org` if you
-display the satellite button, and keep `'nonce-proxy'`: it allows the inline code of the maps.
+display the satellite button, and keep `'nonce-proxy'`: it allows the inline styles with the size of the maps.
 
 If `useCdn` is on, also add `https://cdnjs.cloudflare.com`, `https://cdn.jsdelivr.net` and `https://api.mapbox.com` to
 `script-src` and `style-src`, and the first and the last one to `img-src`.

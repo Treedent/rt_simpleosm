@@ -1,0 +1,4 @@
+/* Map styles displayed in greyscale: see TileProviders::GREYSCALE_CLASS */
+.rt-simpleosm-greyscale {
+    filter: grayscale(1);
+}
