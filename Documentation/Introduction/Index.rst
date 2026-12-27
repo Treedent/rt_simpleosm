@@ -11,10 +11,10 @@ What does it do?
 
 This extension displays OpenStreetMap maps with markers in TYPO3 pages:
 
-*   15 map styles that work without API key,
+*   20 map styles that work without API key,
 *   several markers per map, with 19 icons, from map records or tt_address records,
 *   popups with the title and address of the markers,
-*   a button to find the coordinates of an address,
+*   a button to find the coordinates of an address, in map records and tt_address records,
 *   zoom and fullscreen buttons, a mini map and a caption menu below the map,
 *   grouping of nearby markers,
 *   an option to keep the map from blocking page scrolling.

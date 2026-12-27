@@ -1,6 +1,6 @@
 # Changelog
 
-## 6.0.0 - 2026-12-26
+## 6.0.0 - 2026-12-27
 
 ### Update from version 5
 
@@ -14,6 +14,7 @@ Check these points:
 - The plugin is now a content element of its own (`CType` = `rtsimpleosm_sosm`) instead of a "General Plugin" (`list_type`). The wizard converts the existing content elements and the permissions of backend user groups. Adapt your own TypoScript, TSconfig or queries that use `list_type`, for example `tt_content.list.20.rtsimpleosm_sosm`.
 - The types of some database columns change, for example `markericon`. `extension:setup` or Maintenance > Analyze Database Structure updates them.
 - Leaflet is loaded from your own server by default. An existing website keeps its stored setting: turn off "Use CDN" in the extension configuration if visitors should not contact these servers.
+- The caption menu has a new design. Check it if your website has its own CSS or template for it.
 - Updating from version 4? Follow the notes of version 5.0.0 too.
 
 ### Added
@@ -24,7 +25,7 @@ Check these points:
   - TopPlusOpen Light, in colour and in grey: detailed in Europe
   - Plan IGN: France only
   - swisstopo national map: Switzerland only
-- Button in the address records (tt_address) to fill in the coordinates from the street, postcode, town, region and country.
+- Button in the address records (tt_address) to fill in the coordinates from the street, postcode, town, region and country. It is displayed to editors who have access to the latitude field.
 - Site set `syradev/rt-simpleosm`, with the paths of the templates in the site settings. The static template is still available.
 
 ### Changed

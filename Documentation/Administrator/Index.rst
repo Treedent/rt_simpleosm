@@ -23,7 +23,12 @@ package can also define this object.
 Then add the site set :guilabel:`Simple OpenStreetMap` (`syradev/rt-simpleosm`) to your site,
 or include the static template :guilabel:`Simple OpenStreetMap` in your TypoScript template.
 
-Before you update from version 4 or 5, run the upgrade wizard and read the notes at the top of the :ref:`changelog <changelog>`.
+Before you update from version 4 or 5, read the notes at the top of the :ref:`changelog <changelog>`. After the update,
+run the upgrade wizard. Until then, existing maps are not displayed:
+
+..  code-block:: bash
+
+    vendor/bin/typo3 upgrade:run rtSimpleosmPluginToContentElement
 
 ..  _admin-configuration:
 
@@ -72,12 +77,30 @@ To adapt the HTML, copy the Fluid templates and set your paths. With the site se
 
 Keep the attributes `id` of the map and of the caption menu: the JavaScript needs them.
 
+..  _admin-tt-address:
+
+Address records (tt_address)
+============================
+
+The extension tt_address (`friendsoftypo3/tt-address`) is optional. If it is installed:
+
+*   its records can be selected in the maps, like map records,
+*   they have a marker icon and the button :guilabel:`Get coordinates from the address`.
+
+If you install it after Simple OpenStreetMap, run `vendor/bin/typo3 extension:setup` to create its table with the marker icon.
+
+Editors need the right to modify the table tt_address, and access to its fields latitude and longitude, which are
+excluded fields: allow them in the backend user group. The button is displayed only with the latitude.
+Access to map records is not needed.
+
+If you uninstall tt_address, flush the TYPO3 caches. Its records disappear from the maps, map records stay.
+
 ..  _admin-geocoding:
 
 Geocoding service
 =================
 
-The button :guilabel:`Get coordinates from the address` sends the address, from the TYPO3 server, to an online service.
+In map records and tt_address records, the button :guilabel:`Get coordinates from the address` sends the address, from the TYPO3 server, to an online service.
 In the URL, `{address}` is replaced by the address. Leave the URL empty to disable the button.
 
 Photon, by Komoot (default, free, no API key)

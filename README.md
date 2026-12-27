@@ -9,7 +9,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 - 20 map styles that work without API key
 - Several markers per map, with 19 icons, from map records or tt_address records
 - Popups with the title and address of the markers
-- Button to find the coordinates of an address
+- Button to find the coordinates of an address, in map records and tt_address records
 - Zoom and fullscreen buttons, mini map, caption menu below the map
 - Grouping of nearby markers
 - Option to keep the map from blocking page scrolling
@@ -25,7 +25,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 
 The content element needs the TypoScript object `lib.contentElement`. The system extension Fluid Styled Content (`typo3/cms-fluid-styled-content`) provides it, or your own site package.
 
-tt_address is optional.
+tt_address (`friendsoftypo3/tt-address`) is optional. If it is installed, maps can also display its records.
 
 ## Installation
 
@@ -36,7 +36,7 @@ vendor/bin/typo3 extension:setup
 
 Then add the site set "Simple OpenStreetMap" to your site, or include the static template of the same name in your TypoScript template.
 
-Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: an upgrade wizard has to be run.
+Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: after the update, existing maps are not displayed until you run an upgrade wizard.
 
 ## Quick start
 
@@ -53,7 +53,7 @@ The button that finds coordinates sends the address, from the TYPO3 server, to a
 ## Documentation
 
 - [Editors](Documentation/User/Index.rst): records, map styles and options
-- [Administrators](Documentation/Administrator/Index.rst): configuration, templates, geocoding service, Content Security Policy
+- [Administrators](Documentation/Administrator/Index.rst): configuration, templates, tt_address, geocoding service, privacy, Content Security Policy
 - [Changelog](CHANGELOG.md)
 
 ## Development
