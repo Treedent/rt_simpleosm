@@ -157,10 +157,6 @@ If `useCdn` is on, also add `https://cdnjs.cloudflare.com`, `https://cdn.jsdeliv
     inheritDefault: true
     mutations:
       - mode: extend
-        directive: script-src
-        sources:
-          - "'nonce-proxy'"
-      - mode: extend
         directive: style-src
         sources:
           - "'nonce-proxy'"
@@ -182,7 +178,7 @@ If `useCdn` is on, also add `https://cdnjs.cloudflare.com`, `https://cdn.jsdeliv
           - "https://wmts.geo.admin.ch"
 
 A nonce changes with each request, so a reverse proxy or a static file cache cannot store these pages. If you use one, let TYPO3
-allow the styles and scripts of the maps by their hash instead, with these lines at the top of the same file:
+allow the inline styles of the maps by their hash instead, with these lines at the top of the same file:
 
 ..  code-block:: yaml
     :caption: config/sites/<site>/csp.yaml
