@@ -118,5 +118,12 @@
     window[`mapMarkers_${id}`] = markers;
   }
 
-  document.querySelectorAll('[data-rt-simpleosm]').forEach(createMap);
+  document.querySelectorAll('[data-rt-simpleosm]').forEach((element) => {
+    try {
+      createMap(element);
+    } catch (error) {
+      // The other maps of the page are still displayed
+      console.error(`rt_simpleosm: ${element.id} cannot be displayed`, error);
+    }
+  });
 })();
