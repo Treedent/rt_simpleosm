@@ -98,7 +98,7 @@ class OsmRepository extends Repository
     }
 
     /**
-     * Finds map records in one query, with the same language handling as findByUid()
+     * Finds map records in the current language, in one query
      *
      * @param list<int> $uids
      * @return array<int, Osm> uid => marker
@@ -115,14 +115,14 @@ class OsmRepository extends Repository
         $querySettings->setRespectStoragePage(false);
         $querySettings->setRespectSysLanguage(false);
         $languageAspect = $querySettings->getLanguageAspect();
-        if ($languageAspect->getOverlayType() === LanguageAspect::OVERLAYS_OFF) {
-            $querySettings->setLanguageAspect(new LanguageAspect(
-                $languageAspect->getId(),
-                $languageAspect->getContentId(),
-                LanguageAspect::OVERLAYS_ON_WITH_FLOATING,
-                $languageAspect->getFallbackChain()
-            ));
-        }
+        // Editors selected these records: without translation, they are displayed in the default language.
+        // Since TYPO3 14.3, Extbase would leave them out if the fallback type of the site language is "strict".
+        $querySettings->setLanguageAspect(new LanguageAspect(
+            $languageAspect->getId(),
+            $languageAspect->getContentId(),
+            LanguageAspect::OVERLAYS_MIXED,
+            $languageAspect->getFallbackChain()
+        ));
 
         $markers = [];
         foreach ($query->matching($query->in('uid', $uids))->execute() as $marker) {

@@ -29,6 +29,10 @@ Check these points:
 - The URLs of the marker icons change when the files change, so browsers do not keep an old version.
 - The system extension Install (`typo3/cms-install`) is no longer required.
 
+### Fixed
+
+- Map records without translation are still displayed in the default language if the fallback type of the site language is "strict" (Extbase leaves them out since TYPO3 14.3).
+
 ### Removed
 
 - Compatibility with TYPO3 13.4. Use version 6 for it.
