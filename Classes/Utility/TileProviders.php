@@ -140,6 +140,10 @@ final class TileProviders
         };
     }
 
+    /**
+     * @param list<array{0: string, 1: array<string, mixed>}> $layers
+     * @return array{minZoom: int, maxZoom: int, layers: list<array{0: string, 1: array<string, mixed>}>}
+     */
     private static function style(int $minZoom, int $maxZoom, array $layers): array
     {
         return ['minZoom' => $minZoom, 'maxZoom' => $maxZoom, 'layers' => $layers];

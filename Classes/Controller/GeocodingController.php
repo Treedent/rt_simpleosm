@@ -48,8 +48,9 @@ final readonly class GeocodingController
         }
 
         try {
-            $service = (string)($request->getParsedBody()['service'] ?? '');
-            $results = $this->geocodingService->findCoordinates((string)($request->getParsedBody()['address'] ?? ''), $service);
+            $body = (array)$request->getParsedBody();
+            $service = (string)($body['service'] ?? '');
+            $results = $this->geocodingService->findCoordinates((string)($body['address'] ?? ''), $service);
         } catch (\RuntimeException|ExtensionConfigurationExtensionNotConfiguredException|ExtensionConfigurationPathDoesNotExistException $exception) {
             // Without the exception itself: it can hold the URL of the request, with the address
             $this->logger->warning('Geocoding failed: {message} {cause}', [

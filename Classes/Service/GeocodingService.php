@@ -149,6 +149,10 @@ final class GeocodingService
         return implode(', ', array_filter(array_map('trim', $lines), static fn(string $line): bool => $line !== ''));
     }
 
+    /**
+     * @param array<mixed> $data
+     * @return list<array{latitude: string, longitude: string, label: string}>
+     */
     private function parse(array $data): array
     {
         $places = $data['features'] ?? $data;

@@ -182,6 +182,7 @@ class OsmRepository extends Repository
         $pageRepository = GeneralUtility::makeInstance(PageRepository::class, $this->context);
         $markers = [];
         foreach ($rows as $row) {
+            /** @var int<1, max> $uid primary key */
             $uid = (int)$row['uid'];
             $pageRepository->versionOL(self::TT_ADDRESS_TABLE, $row);
             if (is_array($row)) {

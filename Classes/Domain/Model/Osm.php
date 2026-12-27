@@ -136,7 +136,7 @@ class Osm extends AbstractEntity
     /**
      * Sets the uid
      *
-     * @param int $uid
+     * @param int<1, max> $uid
      */
     public function setUid(int $uid): void
     {
