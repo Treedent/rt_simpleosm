@@ -32,6 +32,7 @@ Check these points:
 ### Fixed
 
 - Map records without translation are still displayed in the default language if the fallback type of the site language is "strict" (Extbase leaves them out since TYPO3 14.3).
+- The label of the button that finds the coordinates is displayed again in map records.
 
 ### Removed
 

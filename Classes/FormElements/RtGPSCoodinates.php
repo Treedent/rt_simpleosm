@@ -47,7 +47,7 @@ class RtGPSCoodinates extends AbstractFormElement
         }
 
         if (!$this->geocodingService->isConfigured()) {
-            $result['html'] = '<div class="alert alert-info">' . $this->label('notConfigured') . '</div>';
+            $result['html'] = $this->addLegend('<div class="alert alert-info">' . $this->label('notConfigured') . '</div>');
 
             return $result;
         }
@@ -67,17 +67,25 @@ class RtGPSCoodinates extends AbstractFormElement
             $service = array_key_first($hosts);
         }
 
-        $result['html'] = '<div ' . GeneralUtility::implodeAttributes($attributes, true, true) . '>'
+        $result['html'] = $this->addLegend('<div ' . GeneralUtility::implodeAttributes($attributes, true, true) . '>'
             . (count($hosts) > 1 ? $this->renderServiceSelector($hosts, $service) : '')
             . '<button type="button" class="btn btn-default">'
             . $this->iconFactory->getIcon('actions-search', IconSize::SMALL)->render()
             . ' ' . $this->label('button') . '</button>'
             . '<div class="form-text">' . sprintf($this->label('service'), '<span data-service-host>' . htmlspecialchars($hosts[$service]) . '</span>') . '</div>'
             . '<div class="mt-2" role="status" aria-live="polite"></div>'
-            . '</div>';
+            . '</div>');
         $result['javaScriptModules'][] = JavaScriptModuleInstruction::create('@syradev/rt-simpleosm/geocoder.js');
 
         return $result;
+    }
+
+    /**
+     * A field prints its own label. A wizard is below the label of its field.
+     */
+    private function addLegend(string $html): string
+    {
+        return isset($this->data['renderData']['fieldWizardOptions']) ? $html : $this->wrapWithFieldsetAndLegend($html);
     }
 
     /**
