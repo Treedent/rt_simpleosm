@@ -131,7 +131,7 @@ class OsmController extends ActionController
             $this->pageRenderer->addJsFooterInlineCode(
                 'rtSimpleosmAlert',
                 'document.querySelectorAll(".osmalert .closebtn").forEach(function(button) { button.addEventListener("click", function() { button.parentElement.remove(); }); });',
-                useNonce: true
+                csp: true
             );
             $this->view->assign('noValidMapRecordSelected', true);
 
@@ -164,15 +164,13 @@ class OsmController extends ActionController
             . ' }'
             // The caption menu is as wide as its map
             . ' #map_' . $cUid . ' + .mapCaptionMenu { width: ' . $this->sanitizeCssValue('MapWidth', '100%') . '; }',
-            true,
-            useNonce: true
+            csp: true
         );
 
         $this->pageRenderer->addCssInlineBlock(
             'rtSimpleosmGreyscale',
             '.' . TileProviders::GREYSCALE_CLASS . ' { filter: grayscale(1); }',
-            true,
-            useNonce: true
+            csp: true
         );
 
         $map = 'window[\'map_' . $cUid . '\']';
@@ -224,8 +222,8 @@ class OsmController extends ActionController
             'latlng' => Coordinates::parse($marker->getLatitude(), $marker->getLongitude()),
             'popup' => $this->getPopupContent($marker, $popupOptions),
             'title' => $this->getLabel($marker),
-            'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
-            'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon()),
+            'icon' => MarkerIcons::getIconUrl($marker->getMarkericon(), $this->request),
+            'shadow' => MarkerIcons::getShadowUrl($marker->getMarkericon(), $this->request),
         ], $markers);
         $group = $clusterMarkers
             ? 'new L.MarkerClusterGroup({clusterLabel: function(cluster) { return ' . $this->encode($this->translate('map.label.cluster')) . '.replace("%s", cluster.getChildCount()); }})'
@@ -334,14 +332,14 @@ class OsmController extends ActionController
                 // A marker without title and address has nothing to show in the menu
                 'markersMenuItems' => array_filter(array_map(fn(Osm $marker, int $index): array => [
                     'muid' => 'mapMarker-' . $cUid . '-' . $index,
-                    'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
+                    'icon' => MarkerIcons::getIconUrl($marker->getMarkericon(), $this->request),
                     'title' => $this->getLabel($marker),
                 ], $markers, array_keys($markers)), static fn(array $item): bool => $item['title'] !== ''),
             ]);
         }
 
         // Renders map leaflet script
-        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, useNonce: true);
+        $this->pageRenderer->addJsFooterInlineCode('leafletScript_' . $cUid, $leafletScript, csp: true);
         $this->view->assign('cUid', $cUid);
 
         return $this->htmlResponse();
@@ -401,19 +399,16 @@ class OsmController extends ActionController
             // Libraries are printed before files: Leaflet comes before its plugins
             $this->pageRenderer->{$isLeaflet ? 'addCssLibrary' : 'addCssFile'}(
                 $useCdn ? $cdnUrl : self::CSS_PATH . $file,
-                compress: !$useCdn,
                 forceOnTop: $isLeaflet,
-                excludeFromConcatenation: true,
-                tagAttributes: $useCdn ? ['integrity' => $integrity, 'crossorigin' => 'anonymous'] : []
+                integrity: $useCdn ? $integrity : '',
+                crossorigin: $useCdn ? 'anonymous' : ''
             );
 
             [$file, $cdnUrl, $integrity] = self::LIBRARIES[$library]['js'];
             $this->pageRenderer->addJsFooterLibrary(
                 $library . 'JS',
                 $useCdn ? $cdnUrl : self::JS_PATH . $file,
-                compress: !$useCdn,
                 forceOnTop: $isLeaflet,
-                excludeFromConcatenation: true,
                 integrity: $useCdn ? $integrity : '',
                 crossorigin: $useCdn ? 'anonymous' : ''
             );
@@ -422,7 +417,7 @@ class OsmController extends ActionController
         // Plugin of this extension: it does not exist on a CDN
         if ($satellite) {
             $this->pageRenderer->addCssFile(self::CSS_PATH . 'leaflet.satellite.css');
-            $this->pageRenderer->addJsFooterLibrary('satelliteJS', self::JS_PATH . 'Leaflet.satellite.js', excludeFromConcatenation: true);
+            $this->pageRenderer->addJsFooterLibrary('satelliteJS', self::JS_PATH . 'Leaflet.satellite.js');
         }
 
         if ($captionMenu) {

@@ -15,9 +15,8 @@ namespace SYRADEV\RtSimpleosm\FormElements;
  *
  ***/
 
+use SYRADEV\RtSimpleosm\Utility\PublicResource;
 use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\PathUtility;
 
 class RtCopyrigthsLogo extends AbstractFormElement
 {
@@ -26,9 +25,7 @@ class RtCopyrigthsLogo extends AbstractFormElement
     public function render(): array
     {
         $languageService = $this->getLanguageService();
-        $logo = PathUtility::getAbsoluteWebPath(
-            GeneralUtility::getFileAbsFileName('EXT:rt_simpleosm/Resources/Public/syradev.png')
-        );
+        $logo = PublicResource::getUrl('EXT:rt_simpleosm/Resources/Public/syradev.png', $this->data['request']);
 
         $result = $this->initializeResultArray();
         $result['html'] = '<div class="callout callout-warning">'

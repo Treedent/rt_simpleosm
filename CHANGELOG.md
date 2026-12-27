@@ -1,5 +1,32 @@
 # Changelog
 
+## 7.0.0 - 2026-12-27
+
+### Update from version 6
+
+1. Update the extension together with TYPO3 14.3 or higher.
+2. Run `vendor/bin/typo3 extension:setup`.
+3. Flush the TYPO3 and PHP caches.
+
+Check these points:
+
+- Updating from version 5 or older? Follow the notes of version 6.0.0 too. Run the upgrade wizard `rtSimpleosmPluginToContentElement` before you remove unused database columns: it needs the column `list_type`, which TYPO3 14 does not use any more.
+- Your own PHP code that calls `MarkerIcons::getIconUrl()` or `MarkerIcons::getShadowUrl()` must now give the request as second argument.
+
+### Added
+
+- Compatibility with TYPO3 14.3 LTS (PHP 8.2 to 8.5).
+
+### Changed
+
+- Built on the TYPO3 14 APIs: system resources for the URLs of icons and images, Record API in the preview of the content element, FlexForm registered with the plugin, upgrade wizard of the core.
+- The URLs of the marker icons change when the files change, so browsers do not keep an old version.
+- The system extension Install (`typo3/cms-install`) is no longer required.
+
+### Removed
+
+- Compatibility with TYPO3 13.4. Use version 6 for it.
+
 ## 6.0.0 - 2026-12-27
 
 ### Update from version 5

@@ -19,6 +19,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 
 | Version | TYPO3 | PHP |
 |---------|-------|-----|
+| 7.x | 14.3 LTS | 8.2 to 8.5 |
 | 6.x | 13.4 LTS (13.4.1 or higher) | 8.2 or higher |
 | 5.x | 12.4 LTS | 8.1 or higher |
 | 4.1.2 | 8 to 10 | see that version |
@@ -40,8 +41,8 @@ Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: after th
 
 ## Quick start
 
-1. In the List module, create an "Osm" record: type a title and an address, then click on "Get coordinates from the address".
-2. In the Page module, add the content element "Simple OpenStreetMap" from the "Plugins" tab.
+1. In the Records module, create an "Osm" record: type a title and an address, then click on "Get coordinates from the address".
+2. In the Layout module, add the content element "Simple OpenStreetMap" from the "Plugins" tab.
 3. Select the record, a map style and the options.
 
 ## Privacy

@@ -9,7 +9,7 @@ For administrators
 Installation
 ============
 
-Version 6 needs TYPO3 13.4 LTS (13.4.1 or higher) and PHP 8.2 or higher. For TYPO3 12.4 LTS, use version 5.
+Version 7 needs TYPO3 14.3 LTS and PHP 8.2 to 8.5. For TYPO3 13.4 LTS, use version 6. For TYPO3 12.4 LTS, use version 5.
 
 The content element needs the TypoScript object `lib.contentElement`, otherwise the map is not displayed. The system extension
 Fluid Styled Content (`typo3/cms-fluid-styled-content`) provides it: include its site set or its static template. Your own site
@@ -35,7 +35,7 @@ run the upgrade wizard. Until then, existing maps are not displayed:
 Extension configuration
 =======================
 
-In :guilabel:`Admin Tools > Settings > Extension Configuration > rt_simpleosm`:
+In :guilabel:`System > Settings > Extension Configuration > rt_simpleosm`:
 
 ..  list-table::
     :header-rows: 1
@@ -45,7 +45,7 @@ In :guilabel:`Admin Tools > Settings > Extension Configuration > rt_simpleosm`:
         -   Description
     *   -   backendPluginInterfaceBackgroundImage
         -   map_background.jpg of the extension
-        -   Background image of the content element in the Page module
+        -   Background image of the content element in the Layout module
     *   -   backendPluginInterfaceBackgroundColor
         -   #9ed284
         -   Background colour
@@ -65,7 +65,7 @@ Own templates
 =============
 
 To adapt the HTML, copy the Fluid templates and set your paths. With the site set, use the settings of the site, in
-:guilabel:`Site Management > Settings`. With the static template, use these TypoScript constants, which have the same names:
+:guilabel:`Sites > Settings`. With the static template, use these TypoScript constants, which have the same names:
 
 ..  code-block:: typoscript
 

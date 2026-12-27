@@ -15,8 +15,7 @@ namespace SYRADEV\RtSimpleosm\Utility;
  *
  ***/
 
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\PathUtility;
+use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * Marker icons shared by the TCA of the map records, the frontend and the backend preview
@@ -75,14 +74,12 @@ final class MarkerIcons
     /**
      * The icon is read from TCA, so that items added or changed by an integrator are respected.
      */
-    public static function getIconUrl(int $markerIcon): string
+    public static function getIconUrl(int $markerIcon, ServerRequestInterface $request): string
     {
-        return self::getUrl(self::getIcon($markerIcon));
-    }
+        $url = PublicResource::getUrl(self::getIcon($markerIcon), $request);
 
-    private static function getUrl(string $file): string
-    {
-        return PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($file));
+        // The file set by an integrator does not exist
+        return $url !== '' ? $url : PublicResource::getUrl(self::ICON_PATH . self::ICONS[0], $request);
     }
 
     private static function getIcon(int $markerIcon): string
@@ -97,10 +94,10 @@ final class MarkerIcons
         return self::ICON_PATH . self::ICONS[0];
     }
 
-    public static function getShadowUrl(int $markerIcon): string
+    public static function getShadowUrl(int $markerIcon, ServerRequestInterface $request): string
     {
         $isPin = str_starts_with(basename(self::getIcon($markerIcon)), 'map-pin-');
 
-        return self::getUrl(self::ICON_PATH . ($isPin ? 'pin-shadow.svg' : 'marker-shadow.svg'));
+        return PublicResource::getUrl(self::ICON_PATH . ($isPin ? 'pin-shadow.svg' : 'marker-shadow.svg'), $request);
     }
 }

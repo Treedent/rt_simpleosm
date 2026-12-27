@@ -16,8 +16,7 @@ defined('TYPO3') or die();
         'RtSimpleosm',
         'Sosm',
         [OsmController::class => 'displayMap'],
-        [],
-        ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+        []
     );
 
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1609276343] = [

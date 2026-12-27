@@ -18,18 +18,18 @@ namespace SYRADEV\RtSimpleosm\EventListener;
  ***/
 
 use Doctrine\DBAL\Exception;
+use Psr\Http\Message\ServerRequestInterface;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
 use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
+use SYRADEV\RtSimpleosm\Utility\PublicResource;
 use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
 use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Localization\LanguageService;
-use TYPO3\CMS\Core\Service\FlexFormService;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Utility\PathUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
 use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
@@ -46,7 +46,7 @@ final class PluginPreviewRenderer
 
     public function __construct(
         private readonly OsmRepository $osmRepository,
-        private readonly FlexFormService $flexFormService,
+        private readonly FlexFormTools $flexFormTools,
         private readonly ExtensionConfiguration $extensionConfiguration,
         private readonly ViewFactoryInterface $viewFactory
     ) {}
@@ -65,8 +65,8 @@ final class PluginPreviewRenderer
             return;
         }
 
-        $flexForm = (string)($event->getRecord()['pi_flexform'] ?? '');
-        $settings = $flexForm === '' ? [] : ($this->flexFormService->convertFlexFormContentToArray($flexForm)['settings'] ?? []);
+        $flexForm = (string)($event->getRecord()->getRawRecord()?->toArray()['pi_flexform'] ?? '');
+        $settings = $flexForm === '' ? [] : ($this->flexFormTools->convertFlexFormContentToArray($flexForm)['settings'] ?? []);
         $selection = (string)($settings['MapRecord'] ?? '');
 
         $request = $event->getPageLayoutContext()->getCurrentRequest();
@@ -74,7 +74,7 @@ final class PluginPreviewRenderer
         foreach ($this->osmRepository->findBySelection($selection, $request) as $marker) {
             $markers[] = [
                 'record' => $marker,
-                'icon' => MarkerIcons::getIconUrl($marker->getMarkericon()),
+                'icon' => MarkerIcons::getIconUrl($marker->getMarkericon(), $request),
             ];
         }
 
@@ -83,7 +83,7 @@ final class PluginPreviewRenderer
             request: $request
         ));
         $view->assignMultiple([
-            'backgroundStyle' => $this->getBackgroundStyle(),
+            'backgroundStyle' => $this->getBackgroundStyle($request),
             'hasSelection' => $selection !== '',
             'markers' => $markers,
             'mapStyle' => (int)($settings['MapStyle'] ?? 0),
@@ -98,7 +98,7 @@ final class PluginPreviewRenderer
      * @throws ExtensionConfigurationPathDoesNotExistException
      * @throws ExtensionConfigurationExtensionNotConfiguredException
      */
-    private function getBackgroundStyle(): string
+    private function getBackgroundStyle(ServerRequestInterface $request): string
     {
         $configuration = $this->extensionConfiguration->get('rt_simpleosm');
         if (!empty($configuration['backendPluginInterfaceBackground'])) {
@@ -108,9 +108,7 @@ final class PluginPreviewRenderer
         $image = (string)($configuration['backendPluginInterfaceBackgroundImage'] ?? '');
         // Default value stored by versions before 5.0, not reachable any more in Composer mode
         $image = (string)preg_replace('#^/?typo3conf/ext/rt_simpleosm/#', 'EXT:rt_simpleosm/', $image);
-        if (PathUtility::isExtensionPath($image)) {
-            $image = PathUtility::getAbsoluteWebPath(GeneralUtility::getFileAbsFileName($image));
-        }
+        $image = PublicResource::getUrl($image, $request);
 
         return $image === '' ? '' : 'background: url(\'' . $image . '\')';
     }

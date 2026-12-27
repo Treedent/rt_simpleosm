@@ -11,7 +11,7 @@ A map needs at least one record with a position, and a content element that disp
 Create a map record
 ===================
 
-#.  In the :guilabel:`List` module, choose any page or folder and create a record of the type :guilabel:`Osm`.
+#.  In the :guilabel:`Records` module, choose any page or folder and create a record of the type :guilabel:`Osm`.
 #.  Type a title and an address.
 #.  Choose the search service: swisstopo for an address in Switzerland, Géoplateforme in France, Photon elsewhere.
     If the address is not found, try another service. The list is not displayed if your administrator has set a service.
@@ -29,7 +29,7 @@ the position and the icon are those of the original record.
 Insert the map
 ==============
 
-#.  In the :guilabel:`Page` module, add the content element :guilabel:`Simple OpenStreetMap` from the tab :guilabel:`Plugins`.
+#.  In the :guilabel:`Layout` module, add the content element :guilabel:`Simple OpenStreetMap` from the tab :guilabel:`Plugins`.
 #.  In the tab :guilabel:`Map selection`, select one or more records. The caption menu lists them in this order.
 #.  Set the :ref:`style <user-style>` and the :ref:`options <user-options>`.
 
@@ -132,6 +132,6 @@ and not in translations.
 The map is not displayed
 ========================
 
-If none of the selected records can be displayed, visitors see nothing. A message appears in the :guilabel:`Page` module,
+If none of the selected records can be displayed, visitors see nothing. A message appears in the :guilabel:`Layout` module,
 and on the website if you are logged in to the backend. Check that the records are not hidden, expired or deleted,
 and that they have a latitude and a longitude.

@@ -17,11 +17,11 @@ namespace SYRADEV\RtSimpleosm\Updates;
  *
  ***/
 
-use TYPO3\CMS\Install\Attribute\UpgradeWizard;
-use TYPO3\CMS\Install\Updates\AbstractListTypeToCTypeUpdate;
+use TYPO3\CMS\Core\Attribute\UpgradeWizard;
+use TYPO3\CMS\Core\Upgrades\AbstractListTypeToCTypeUpdate;
 
 /**
- * Converts the plugins of version 5 and older to the content element of version 6
+ * Converts the plugins of version 5 and older to the content element used since version 6
  */
 #[UpgradeWizard('rtSimpleosmPluginToContentElement')]
 final class PluginToContentElementUpdate extends AbstractListTypeToCTypeUpdate
