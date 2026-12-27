@@ -1,0 +1,20 @@
+"pages"
+,"uid","pid","title","slug","doktype","sys_language_uid","l10n_parent","perms_everybody"
+,1,0,"Root","/",1,0,0,1
+,2,0,"Racine","/",1,1,1,1
+"be_groups"
+,"uid","pid","title"
+,1,0,"Editors"
+"be_users"
+,"uid","pid","username","admin","usergroup"
+,1,0,"admin",1,""
+,2,0,"editor",0,"1"
+"tx_rtsimpleosm_domain_model_osm"
+,"uid","pid","title","latitude","longitude","sys_language_uid","l10n_parent"
+,1,1,"Lake","46.2","6.15",0,0
+,2,1,"Rhone","46.3","6.1",0,0
+,3,1,"Lac","46.2","6.15",1,1
+,4,1,"Without position","","",0,0
+"tt_address"
+,"uid","pid","first_name","last_name","latitude","longitude"
+,1,1,"Jane","Doe","46.5","6.3"

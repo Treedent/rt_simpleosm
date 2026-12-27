@@ -28,15 +28,39 @@
         "typo3/cms-fluid-styled-content": "Displays the content element, unless your own site package defines lib.contentElement",
         "friendsoftypo3/tt-address": "Use tt_address records as map markers"
     },
+    "require-dev": {
+        "friendsoftypo3/tt-address": "^10.0",
+        "phpunit/phpunit": "^12.1",
+        "typo3/cms-fluid-styled-content": "^14.3",
+        "typo3/cms-install": "^14.3",
+        "typo3/testing-framework": "^9.7"
+    },
     "autoload": {
         "psr-4": {
             "SYRADEV\\RtSimpleosm\\": "Classes"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "SYRADEV\\RtSimpleosm\\Tests\\": "Tests"
+        }
+    },
+    "config": {
+        "vendor-dir": ".Build/vendor",
+        "bin-dir": ".Build/bin",
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        }
+    },
+    "scripts": {
+        "test": "@php .Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml"
+    },
     "extra": {
         "typo3/cms": {
             "extension-key": "rt_simpleosm",
             "version": "7.0.0",
+            "web-dir": ".Build/public",
             "Package": {
                 "providesPackages": {}
             }

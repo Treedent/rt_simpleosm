@@ -61,6 +61,13 @@ The button that finds coordinates sends the address, from the TYPO3 server, to t
 
 Report problems in the [issue tracker](https://github.com/Treedent/rt_simpleosm/issues).
 
+Run the functional tests, with PHP and its extension `pdo_sqlite`:
+
+```bash
+composer install
+composer test
+```
+
 ## Licence
 
 GPL-2.0-or-later, see [LICENSE.txt](LICENSE.txt). The licences of the bundled JavaScript libraries are in [ThirdPartyLicenses.txt](Resources/Public/ThirdPartyLicenses.txt).
