@@ -17,6 +17,7 @@ namespace SYRADEV\RtSimpleosm\Controller;
  *
  ***/
 
+use Doctrine\DBAL\Exception;
 use Psr\Http\Message\ResponseInterface;
 use SYRADEV\RtSimpleosm\Domain\Model\Osm;
 use SYRADEV\RtSimpleosm\Domain\Repository\OsmRepository;
@@ -32,6 +33,7 @@ use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\Exception\AspectNotFoundException;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use TYPO3\CMS\Extbase\Persistence\Exception\InvalidQueryException;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 
@@ -80,8 +82,11 @@ class OsmController extends ActionController
 
     /**
      * action displayMap
+     * @return ResponseInterface
      * @throws AspectNotFoundException
      * @throws \JsonException
+     * @throws Exception
+     * @throws InvalidQueryException
      */
     public function displayMapAction(): ResponseInterface
     {
@@ -135,6 +140,7 @@ class OsmController extends ActionController
 
         $displayZoomButtons = !empty($this->settings['DisplayZoomButtons']);
         $displayFullScreenButton = !empty($this->settings['DisplayFullScreenButton']);
+        $displaySatelliteButton = !empty($this->settings['DisplaySatelliteButton']);
         $displayMiniMap = !empty($this->settings['DisplayMiniMap']);
         $displayCaptionMenu = !empty($this->settings['DisplayCaptionMenu']);
         $clusterMarkers = !empty($this->settings['ClusterMarkers']);
@@ -145,9 +151,10 @@ class OsmController extends ActionController
 
         $cUid = $this->getMapId();
 
-        $tileProvider = TileProviders::get((int)($this->settings['MapStyle'] ?? 0));
+        $mapStyle = (int)($this->settings['MapStyle'] ?? 0);
+        $tileProvider = TileProviders::get($mapStyle);
 
-        $this->addAssets($displayFullScreenButton, $displayMiniMap, $displayCaptionMenu, $clusterMarkers, $gestureHandling);
+        $this->addAssets($displayFullScreenButton, $displaySatelliteButton, $displayMiniMap, $displayCaptionMenu, $clusterMarkers, $gestureHandling);
         $this->pageRenderer->addCssInlineBlock(
             'mapCss_' . $cUid,
             '#map_' . $cUid . ' {'
@@ -195,11 +202,10 @@ class OsmController extends ActionController
             ' . $map . ' = new L.map(\'map_' . $cUid . '\', ' . $this->encode($mapOptions) . ');
             ' . $map . '.attributionControl.setPrefix(\'<a href="https://leafletjs.com">Leaflet</a>\');
         ';
-        foreach ($tileProvider['layers'] as [$tileUrl, $tileOptions]) {
-            $leafletScript .= '
-                L.tileLayer(' . $this->encode($tileUrl) . ', ' . $this->encode((object)$tileOptions) . ').addTo(' . $map . ');
-            ';
-        }
+        $leafletScript .= '
+            const tileLayers_' . $cUid . ' = ' . $this->getTileLayersScript($tileProvider['layers']) . ';
+            tileLayers_' . $cUid . '.forEach(function(layer) { layer.addTo(' . $map . '); });
+        ';
 
         // Zoom control options
         if ($displayZoomButtons) {
@@ -290,6 +296,24 @@ class OsmController extends ActionController
             ';
         }
 
+        // Add satellite button, below the full screen button
+        if ($displaySatelliteButton) {
+            $isSatellite = $mapStyle === TileProviders::SATELLITE;
+            $satelliteTitle = $this->translate('map.label.satelliteView');
+            $mapTitle = $this->translate('map.label.mapView');
+            $alternative = TileProviders::get($isSatellite ? TileProviders::DEFAULT : TileProviders::SATELLITE);
+            $leafletScript .= '
+                new L.Control.Satellite({
+                    layers: tileLayers_' . $cUid . ',
+                    alternativeLayers: ' . $this->getTileLayersScript($alternative['layers']) . ',
+                    title: ' . $this->encode([
+                'false' => $isSatellite ? $mapTitle : $satelliteTitle,
+                'true' => $isSatellite ? $satelliteTitle : $mapTitle,
+            ]) . '
+                }).addTo(' . $map . ');
+            ';
+        }
+
         // Add external caption menu
         if ($displayCaptionMenu) {
             // A marker inside a cluster has to be revealed before its popup can be opened
@@ -339,9 +363,22 @@ class OsmController extends ActionController
     }
 
     /**
+     * @param list<array{0: string, 1: array<string, mixed>}> $layers URL and options
+     * @return string JavaScript list of Leaflet layers, not yet on a map
+     * @throws \JsonException
+     */
+    private function getTileLayersScript(array $layers): string
+    {
+        return '[' . implode(', ', array_map(
+            fn(array $layer): string => 'L.tileLayer(' . $this->encode($layer[0]) . ', ' . $this->encode((object)$layer[1]) . ')',
+            $layers
+        )) . ']';
+    }
+
+    /**
      * Loads Leaflet and its plugins, from a CDN or from the extension
      */
-    private function addAssets(bool $fullScreen, bool $miniMap, bool $captionMenu, bool $clusterMarkers, bool $gestureHandling): void
+    private function addAssets(bool $fullScreen, bool $satellite, bool $miniMap, bool $captionMenu, bool $clusterMarkers, bool $gestureHandling): void
     {
         $useCdn = false;
         try {
@@ -380,6 +417,12 @@ class OsmController extends ActionController
                 integrity: $useCdn ? $integrity : '',
                 crossorigin: $useCdn ? 'anonymous' : ''
             );
+        }
+
+        // Plugin of this extension: it does not exist on a CDN
+        if ($satellite) {
+            $this->pageRenderer->addCssFile(self::CSS_PATH . 'leaflet.satellite.css');
+            $this->pageRenderer->addJsFooterLibrary('satelliteJS', self::JS_PATH . 'Leaflet.satellite.js', excludeFromConcatenation: true);
         }
 
         if ($captionMenu) {

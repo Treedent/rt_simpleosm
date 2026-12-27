@@ -159,6 +159,14 @@
 				<source>Display fullscreen button</source>
 				<target>Afficher le bouton de plein écran</target>
 			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.displaySatelliteButton">
+				<source>Display satellite button</source>
+				<target>Afficher le bouton de vue satellite</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.displaySatelliteButton.description">
+				<source>Switches between the map style and ESRI World Imagery. If the style is already ESRI World Imagery, it switches to OpenStreetMap Mapnik.</source>
+				<target>Bascule entre le style de carte et ESRI Images du monde. Si le style est déjà ESRI Images du monde, bascule vers OpenStreetMap Mapnik.</target>
+			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.displayMiniMap">
 				<source>Display navigational mini map</source>
 				<target>Afficher une mini-carte de navigation</target>

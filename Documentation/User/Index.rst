@@ -88,6 +88,10 @@ Options
     *   -   Display fullscreen button
         -   on
         -   The map fills the screen of the visitor.
+    *   -   Display satellite button
+        -   off
+        -   Button below the fullscreen button. It switches between the map style and ESRI World Imagery, or between
+            ESRI World Imagery and OpenStreetMap Mapnik if the style is already ESRI World Imagery. The mini map does not change.
     *   -   Display navigational mini map
         -   off
         -   Overview in the bottom right corner.

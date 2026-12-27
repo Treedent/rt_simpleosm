@@ -22,6 +22,10 @@ namespace SYRADEV\RtSimpleosm\Utility;
  */
 final class TileProviders
 {
+    /** Map styles of the satellite button: OpenStreetMap Mapnik and ESRI World Imagery */
+    public const DEFAULT = 0;
+    public const SATELLITE = 10;
+
     /** CSS class of the layers displayed in greyscale */
     public const GREYSCALE_CLASS = 'rt-simpleosm-greyscale';
 
@@ -89,7 +93,7 @@ final class TileProviders
                 ['https://tile.osm.ch/osm-swiss-style/{z}/{x}/{y}.png', ['attribution' => 'data ' . self::OSM . ', map <a href="https://creativecommons.org/licenses/by/4.0/">cc-by</a> <a href="https://github.com/xyztobixyz">xyztobixyz</a>, hosted by <a href="https://sosm.ch/">SOSM</a>, Elevation: ASTER GDEM, EarthEnv-DEM90, CDEM contains information under OGL Canada']],
             ]),
             // ESRI World Imagery + ESRI labels (were Stamen toner labels)
-            10 => self::style(0, 18, [
+            self::SATELLITE => self::style(0, 18, [
                 [self::ESRI . 'World_Imagery' . self::ESRI_TILE, ['attribution' => 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community']],
                 ...self::LABEL_LAYERS,
             ]),

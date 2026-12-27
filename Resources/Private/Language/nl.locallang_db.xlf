@@ -159,6 +159,14 @@
 				<source>Display fullscreen button</source>
 				<target>Schermvullende knop weergeven</target>
 			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.displaySatelliteButton">
+				<source>Display satellite button</source>
+				<target>Knop voor satellietweergave tonen</target>
+			</trans-unit>
+			<trans-unit id="tx_rt_simpleosm_sosm.displaySatelliteButton.description">
+				<source>Switches between the map style and ESRI World Imagery. If the style is already ESRI World Imagery, it switches to OpenStreetMap Mapnik.</source>
+				<target>Schakelt tussen de kaartstijl en ESRI World Imagery. Als de stijl al ESRI World Imagery is, wordt naar OpenStreetMap Mapnik geschakeld.</target>
+			</trans-unit>
 			<trans-unit id="tx_rt_simpleosm_sosm.displayMiniMap">
 				<source>Display navigational mini map</source>
 				<target>Mini-navigatiekaart weergeven</target>

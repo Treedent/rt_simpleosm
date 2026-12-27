@@ -131,6 +131,8 @@ Privacy
 The browser of each visitor contacts:
 
 *   the server of the selected map style, which provides the map images,
+*   server.arcgisonline.com (or tile.openstreetmap.org if the style is already ESRI World Imagery), only if the visitor clicks
+    on the satellite button,
 *   cdnjs.cloudflare.com, cdn.jsdelivr.net and api.mapbox.com, only if `useCdn` is on and the option needs them.
 
 These servers receive the IP address of the visitor. The map servers have their own terms of use:
@@ -142,7 +144,8 @@ Content Security Policy
 =======================
 
 If the feature `security.frontend.enforceContentSecurityPolicy` is enabled, allow the servers used by the maps.
-Keep only the map servers of the styles you use, and keep `'nonce-proxy'`: it allows the inline code of the maps.
+Keep only the map servers of the styles you use, with `https://server.arcgisonline.com` and `https://*.openstreetmap.org` if you
+display the satellite button, and keep `'nonce-proxy'`: it allows the inline code of the maps.
 
 If `useCdn` is on, also add `https://cdnjs.cloudflare.com`, `https://cdn.jsdelivr.net` and `https://api.mapbox.com` to
 `script-src` and `style-src`, and the first and the last one to `img-src`.

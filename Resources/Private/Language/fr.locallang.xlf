@@ -31,9 +31,17 @@
 				<source>Map</source>
 				<target>Carte</target>
 			</trans-unit>
+			<trans-unit id="map.label.mapView" resname="map.label.mapView">
+				<source>Map view</source>
+				<target>Vue carte</target>
+			</trans-unit>
 			<trans-unit id="map.label.noValidMapRecordSelected" resname="map.label.noValidMapRecordSelected">
 				<source><![CDATA[If you don't know where to go, I can not guess for you!<br />Please select a valid and published map record in plugin configuration!]]></source>
 				<target><![CDATA[Si vous ne savez pas où aller, je ne peux pas le deviner à votre place !<br />Veuillez sélectionner un enregistrement de carte valide et publiée dans la configuration du plugin !]]></target>
+			</trans-unit>
+			<trans-unit id="map.label.satelliteView" resname="map.label.satelliteView">
+				<source>Satellite view</source>
+				<target>Vue satellite</target>
 			</trans-unit>
 			<trans-unit id="map.label.viewFullscreen" resname="map.label.viewFullscreen">
 				<source>View Fullscreen</source>

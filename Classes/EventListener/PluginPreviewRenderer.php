@@ -146,7 +146,7 @@ final class PluginPreviewRenderer
         $options[$languageService->sL(self::LABELS . 'popupOptions')]
             = $languageService->sL(self::LABELS . 'popupOptions.' . (int)($settings['PopupOptions'] ?? 0));
 
-        foreach (['ScrollWheelZoom', 'DisplayZoomButtons', 'DisplayFullScreenButton', 'DisplayMiniMap', 'DisplayCaptionMenu', 'ClusterMarkers', 'GestureHandling'] as $name) {
+        foreach (['ScrollWheelZoom', 'DisplayZoomButtons', 'DisplayFullScreenButton', 'DisplaySatelliteButton', 'DisplayMiniMap', 'DisplayCaptionMenu', 'ClusterMarkers', 'GestureHandling'] as $name) {
             if (!empty($settings[$name])) {
                 $options[$languageService->sL(self::LABELS . lcfirst($name))]
                     = $languageService->sL('LLL:EXT:core/Resources/Private/Language/locallang_common.xlf:yes');

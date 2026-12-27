@@ -1,0 +1,6 @@
+.leaflet-control-satellite a {
+    background-image: url(../Icons/satellite.svg);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 18px 18px;
+}

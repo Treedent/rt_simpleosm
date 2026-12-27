@@ -10,7 +10,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 - Several markers per map, with 19 icons, from map records or tt_address records
 - Popups with the title and address of the markers
 - Button to find the coordinates of an address, in map records and tt_address records, with Photon (worldwide), swisstopo (Switzerland) or Géoplateforme (France)
-- Zoom and fullscreen buttons, mini map, caption menu below the map
+- Zoom, fullscreen and satellite view buttons, mini map, caption menu below the map
 - Grouping of nearby markers
 - Option to keep the map from blocking page scrolling
 - Labels in English, French, German, Dutch, Italian and Spanish

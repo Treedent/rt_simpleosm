@@ -24,8 +24,14 @@
 			<trans-unit id="map.label.map" resname="map.label.map">
 				<source>Map</source>
 			</trans-unit>
+			<trans-unit id="map.label.mapView" resname="map.label.mapView">
+				<source>Map view</source>
+			</trans-unit>
 			<trans-unit id="map.label.noValidMapRecordSelected" resname="map.label.noValidMapRecordSelected">
 				<source><![CDATA[If you don't know where to go, I can not guess for you!<br />Please select a valid and published map record in plugin configuration!]]></source>
+			</trans-unit>
+			<trans-unit id="map.label.satelliteView" resname="map.label.satelliteView">
+				<source>Satellite view</source>
 			</trans-unit>
 			<trans-unit id="map.label.viewFullscreen" resname="map.label.viewFullscreen">
 				<source>View Fullscreen</source>
