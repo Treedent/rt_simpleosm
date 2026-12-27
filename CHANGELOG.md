@@ -28,6 +28,7 @@ Check these points:
 - New SVG icon of the map records.
 - The URLs of the marker icons change when the files change, so browsers do not keep an old version.
 - The system extension Install (`typo3/cms-install`) is no longer required.
+- The header of the content element is part of the name of the map for screen readers.
 
 ### Fixed
 

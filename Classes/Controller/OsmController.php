@@ -244,6 +244,8 @@ class OsmController extends ActionController
 
         $this->view->assignMultiple([
             'cUid' => $cUid,
+            // Tells the maps of a page apart for screen readers
+            'header' => trim((string)($this->request->getAttribute('currentContentObject')?->data['header'] ?? '')),
             'configuration' => json_encode($configuration, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
         ]);
 
