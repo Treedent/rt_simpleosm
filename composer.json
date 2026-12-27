@@ -30,7 +30,7 @@
     },
     "require-dev": {
         "friendsoftypo3/tt-address": "^10.0",
-        "phpunit/phpunit": "^12.1",
+        "phpunit/phpunit": "^11.5 || ^12.1",
         "typo3/cms-fluid-styled-content": "^14.3",
         "typo3/cms-install": "^14.3",
         "typo3/testing-framework": "^9.7"
