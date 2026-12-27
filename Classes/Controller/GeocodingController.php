@@ -23,6 +23,8 @@ use Psr\Log\LoggerInterface;
 use SYRADEV\RtSimpleosm\Service\GeocodingService;
 use TYPO3\CMS\Backend\Attribute\AsController;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
+use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Http\JsonResponse;
 
 /**
@@ -45,7 +47,7 @@ final readonly class GeocodingController
 
         try {
             $results = $this->geocodingService->findCoordinates((string)($request->getParsedBody()['address'] ?? ''));
-        } catch (\RuntimeException $exception) {
+        } catch (\RuntimeException|ExtensionConfigurationExtensionNotConfiguredException|ExtensionConfigurationPathDoesNotExistException $exception) {
             // Without the exception itself: it can hold the URL of the request, with the address
             $this->logger->warning('Geocoding failed: {message} {cause}', [
                 'message' => $exception->getMessage(),
