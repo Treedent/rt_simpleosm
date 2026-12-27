@@ -33,6 +33,8 @@ use TYPO3\CMS\Core\Http\JsonResponse;
 #[AsController]
 final readonly class GeocodingController
 {
+    public const MODULE_DATA_KEY = 'rt_simpleosm/geocodingService';
+
     public function __construct(
         private GeocodingService $geocodingService,
         private LoggerInterface $logger
@@ -46,7 +48,8 @@ final readonly class GeocodingController
         }
 
         try {
-            $results = $this->geocodingService->findCoordinates((string)($request->getParsedBody()['address'] ?? ''));
+            $service = (string)($request->getParsedBody()['service'] ?? '');
+            $results = $this->geocodingService->findCoordinates((string)($request->getParsedBody()['address'] ?? ''), $service);
         } catch (\RuntimeException|ExtensionConfigurationExtensionNotConfiguredException|ExtensionConfigurationPathDoesNotExistException $exception) {
             // Without the exception itself: it can hold the URL of the request, with the address
             $this->logger->warning('Geocoding failed: {message} {cause}', [
@@ -55,6 +58,11 @@ final readonly class GeocodingController
             ]);
 
             return new JsonResponse(['success' => false, 'results' => []]);
+        }
+
+        // The next form starts with the same service
+        if ($service !== '' && $backendUser->getModuleData(self::MODULE_DATA_KEY) !== $service) {
+            $backendUser->pushModuleData(self::MODULE_DATA_KEY, $service);
         }
 
         return new JsonResponse(['success' => true, 'results' => $results]);

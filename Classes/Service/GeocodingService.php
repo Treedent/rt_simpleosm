@@ -26,14 +26,22 @@ use TYPO3\CMS\Core\Http\RequestFactory;
 /**
  * Finds the coordinates of an address with the online service set in the extension configuration
  *
- * The service answers either in GeoJSON (Photon, Nominatim with format=geojson)
+ * The service answers either in GeoJSON (Photon, swisstopo, Géoplateforme, Nominatim with format=geojson)
  * or with a list of places with "lat" and "lon" (Nominatim with format=jsonv2).
  */
 final class GeocodingService
 {
     /** Used when the option is not stored yet (extension updated). An empty option disables the service. */
     private const DEFAULT_SERVICE_URL = 'https://photon.komoot.io/api/?limit=5&q={address}';
+    private const DEFAULT_SERVICE_HOST = 'photon.komoot.io';
+    /** Official services of one country, offered in addition to the default service */
+    private const NATIONAL_SERVICE_URLS = [
+        'swisstopo' => 'https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=address&sr=4326&geometryFormat=geojson&limit=5&searchText={address}',
+        'geoplateforme' => 'https://data.geopf.fr/geocodage/search?limit=5&q={address}',
+    ];
     private const PLACEHOLDER = '{address}';
+    /** Below this score (0 to 1, given by Géoplateforme), the place is most likely in another town */
+    private const MINIMUM_SCORE = 0.5;
     private const MAX_RESULTS = 5;
     private const USER_AGENT = 'TYPO3 rt_simpleosm (+https://github.com/Treedent/rt_simpleosm)';
 
@@ -43,12 +51,29 @@ final class GeocodingService
     ) {}
 
     /**
+     * @return non-empty-array<string, string> name => host
      * @throws ExtensionConfigurationPathDoesNotExistException
      * @throws ExtensionConfigurationExtensionNotConfiguredException
      */
-    public function getServiceHost(): string
+    public function getServiceHosts(): array
     {
-        return (string)parse_url($this->getServiceUrl(), PHP_URL_HOST);
+        return array_map(static fn(string $url): string => (string)parse_url($url, PHP_URL_HOST), $this->getServiceUrls());
+    }
+
+    /**
+     * An own service is the only one: addresses are not sent to a service that the administrator did not choose
+     *
+     * @return non-empty-array<string, string> name => URL
+     * @throws ExtensionConfigurationPathDoesNotExistException
+     * @throws ExtensionConfigurationExtensionNotConfiguredException
+     */
+    private function getServiceUrls(): array
+    {
+        $url = $this->getServiceUrl();
+
+        return parse_url($url, PHP_URL_HOST) === self::DEFAULT_SERVICE_HOST
+            ? ['photon' => $url] + self::NATIONAL_SERVICE_URLS
+            : ['custom' => $url];
     }
 
     /**
@@ -61,16 +86,21 @@ final class GeocodingService
     }
 
     /**
-     * @param string $address
+     * @param string $service one of the names given by getServiceHosts(), the first one if empty
      * @return list<array{latitude: string, longitude: string, label: string}>
      * @throws \RuntimeException if the service is not configured, not reachable or gives an unexpected answer
      * @throws ExtensionConfigurationExtensionNotConfiguredException
      * @throws ExtensionConfigurationPathDoesNotExistException
      */
-    public function findCoordinates(string $address): array
+    public function findCoordinates(string $address, string $service = ''): array
     {
         if (!$this->isConfigured()) {
             throw new \RuntimeException('The geocoding service URL is not valid', 1798110001);
+        }
+        $urls = $this->getServiceUrls();
+        $url = $service === '' ? reset($urls) : ($urls[$service] ?? null);
+        if ($url === null) {
+            throw new \RuntimeException('The geocoding service is not available', 1798110007);
         }
         $address = $this->normalizeAddress($address);
         if ($address === '') {
@@ -79,7 +109,7 @@ final class GeocodingService
 
         try {
             $response = $this->requestFactory->request(
-                str_replace(self::PLACEHOLDER, rawurlencode($address), $this->getServiceUrl()),
+                str_replace(self::PLACEHOLDER, rawurlencode($address), $url),
                 'GET',
                 [
                     'headers' => ['Accept' => 'application/json', 'User-Agent' => self::USER_AGENT],
@@ -143,6 +173,9 @@ final class GeocodingService
                 continue;
             }
             $properties = $place['properties'] ?? $place;
+            if (is_numeric($properties['score'] ?? null) && $properties['score'] < self::MINIMUM_SCORE) {
+                continue;
+            }
             $results[] = [
                 'latitude' => $latitude,
                 'longitude' => $longitude,
@@ -170,6 +203,10 @@ final class GeocodingService
         $text = static fn(string $name): string => is_scalar($properties[$name] ?? null) ? trim((string)$properties[$name]) : '';
         if ($text('display_name') !== '') {
             return $text('display_name');
+        }
+        if ($text('label') !== '') {
+            // swisstopo highlights the town with HTML
+            return strip_tags($text('label'));
         }
         $parts = [
             $text('name'),

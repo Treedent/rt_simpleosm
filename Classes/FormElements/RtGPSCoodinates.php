@@ -15,6 +15,7 @@ namespace SYRADEV\RtSimpleosm\FormElements;
  *
  ***/
 
+use SYRADEV\RtSimpleosm\Controller\GeocodingController;
 use SYRADEV\RtSimpleosm\Service\GeocodingService;
 use TYPO3\CMS\Backend\Form\Element\AbstractFormElement;
 use TYPO3\CMS\Core\Imaging\IconFactory;
@@ -60,16 +61,38 @@ class RtGPSCoodinates extends AbstractFormElement
             $attributes['data-message-' . strtolower($message)] = $this->getLanguageService()->sL(self::LABELS . $message);
         }
 
+        $hosts = $this->geocodingService->getServiceHosts();
+        $service = $this->getBackendUser()->getModuleData(GeocodingController::MODULE_DATA_KEY);
+        if (!is_string($service) || !isset($hosts[$service])) {
+            $service = array_key_first($hosts);
+        }
+
         $result['html'] = '<div ' . GeneralUtility::implodeAttributes($attributes, true, true) . '>'
+            . (count($hosts) > 1 ? $this->renderServiceSelector($hosts, $service) : '')
             . '<button type="button" class="btn btn-default">'
             . $this->iconFactory->getIcon('actions-search', IconSize::SMALL)->render()
             . ' ' . $this->label('button') . '</button>'
-            . '<div class="form-text">' . sprintf($this->label('service'), htmlspecialchars($this->geocodingService->getServiceHost())) . '</div>'
+            . '<div class="form-text">' . sprintf($this->label('service'), '<span data-service-host>' . htmlspecialchars($hosts[$service]) . '</span>') . '</div>'
             . '<div class="mt-2" role="status" aria-live="polite"></div>'
             . '</div>';
         $result['javaScriptModules'][] = JavaScriptModuleInstruction::create('@syradev/rt-simpleosm/geocoder.js');
 
         return $result;
+    }
+
+    /**
+     * @param array<string, string> $hosts name => host
+     */
+    private function renderServiceSelector(array $hosts, string $selected): string
+    {
+        $options = '';
+        foreach ($hosts as $service => $host) {
+            $attributes = ['value' => $service, 'data-host' => $host] + ($service === $selected ? ['selected' => 'selected'] : []);
+            $options .= '<option ' . GeneralUtility::implodeAttributes($attributes, true) . '>' . $this->label('service.' . $service) . '</option>';
+        }
+
+        // Without name: it is not a field of the record
+        return '<select class="form-select mb-2" aria-label="' . $this->label('serviceSelector') . '">' . $options . '</select>';
     }
 
     private function label(string $key): string

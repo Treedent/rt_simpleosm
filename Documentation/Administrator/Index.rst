@@ -100,11 +100,22 @@ If you uninstall tt_address, flush the TYPO3 caches. Its records disappear from 
 Geocoding service
 =================
 
-In map records and tt_address records, the button :guilabel:`Get coordinates from the address` sends the address, from the TYPO3 server, to an online service.
+In map records and tt_address records, the button :guilabel:`Get coordinates from the address` sends the address,
+from the TYPO3 server, to an online service.
 In the URL, `{address}` is replaced by the address. Leave the URL empty to disable the button.
 
 Photon, by Komoot (default, free, no API key)
     `https://photon.komoot.io/api/?limit=5&q={address}`
+
+    With this service, editors can also choose the official services of two countries. They are free and need no API key:
+
+    *   swisstopo, for Switzerland (api3.geo.admin.ch),
+    *   Géoplateforme, for France (data.geopf.fr).
+
+    The last choice of each editor is kept. If you set another URL, only your service is used and there is no choice.
+
+Géoplateforme only, for a website with French addresses
+    `https://data.geopf.fr/geocodage/search?limit=5&q={address}`
 
 Nominatim, on your own server or at a provider
     `https://nominatim.example.org/search?format=jsonv2&limit=5&q={address}`

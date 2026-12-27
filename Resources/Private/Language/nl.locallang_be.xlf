@@ -43,6 +43,22 @@
                 <source>The address is sent to %s.</source>
                 <target>Het adres wordt verzonden naar %s.</target>
             </trans-unit>
+            <trans-unit id="simpleosm.geocoding.serviceSelector">
+                <source>Search service</source>
+                <target>Zoekdienst</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.service.photon">
+                <source>Photon (worldwide)</source>
+                <target>Photon (wereldwijd)</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.service.swisstopo">
+                <source>swisstopo (Switzerland)</source>
+                <target>swisstopo (Zwitserland)</target>
+            </trans-unit>
+            <trans-unit id="simpleosm.geocoding.service.geoplateforme">
+                <source>Géoplateforme (France)</source>
+                <target>Géoplateforme (Frankrijk)</target>
+            </trans-unit>
             <trans-unit id="simpleosm.geocoding.searching">
                 <source>Searching…</source>
                 <target>Bezig met zoeken…</target>

@@ -26,6 +26,7 @@ Check these points:
   - Plan IGN: France only
   - swisstopo national map: Switzerland only
 - Button in the address records (tt_address) to fill in the coordinates from the street, postcode, town, region and country. It is displayed to editors who have access to the latitude field.
+- Choice of the service that finds the coordinates: Photon (worldwide), swisstopo (Switzerland) or Géoplateforme (France). A website with its own service in the extension configuration keeps using only this one.
 - Site set `syradev/rt-simpleosm`, with the paths of the templates in the site settings. The static template is still available.
 
 ### Changed

@@ -13,6 +13,8 @@ Create a map record
 
 #.  In the :guilabel:`List` module, choose any page or folder and create a record of the type :guilabel:`Osm`.
 #.  Type a title and an address.
+#.  Choose the search service: swisstopo for an address in Switzerland, Géoplateforme in France, Photon elsewhere.
+    If the address is not found, try another service. The list is not displayed if your administrator has set a service.
 #.  Click on :guilabel:`Get coordinates from the address`. The latitude and the longitude are filled in.
     If several places match, choose the right one in the list below the button.
 #.  Choose a marker icon and save.
@@ -112,7 +114,8 @@ If the extension tt_address is installed, its records can be selected like map r
 *   the latitude and longitude. An address without them is not displayed,
 *   the marker icon, next to the coordinates.
 
-To fill in the coordinates, type the address, then click on :guilabel:`Get coordinates from the address`, below the latitude.
+To fill in the coordinates, type the address, choose the search service, then click on
+:guilabel:`Get coordinates from the address`, below the latitude.
 The street, ZIP code, city, region and country are used. The button is displayed to users who can edit the latitude,
 and not in translations.
 

@@ -73,10 +73,11 @@ async function search(container, button) {
     return;
   }
 
+  const service = container.querySelector('select')?.value ?? '';
   button.disabled = true;
   showMessage(status, 'info', messages.messageSearching);
   try {
-    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.rt_simpleosm_geocode).post({ address });
+    const response = await new AjaxRequest(TYPO3.settings.ajaxUrls.rt_simpleosm_geocode).post({ address, service });
     const { success, results } = await response.resolve();
     if (!success) {
       showMessage(status, 'danger', messages.messageError);
@@ -97,5 +98,12 @@ document.addEventListener('click', (event) => {
   const button = event.target.closest(`${SELECTOR} > button`);
   if (button !== null) {
     search(button.parentElement, button);
+  }
+});
+
+document.addEventListener('change', (event) => {
+  const select = event.target.closest(`${SELECTOR} > select`);
+  if (select !== null) {
+    select.parentElement.querySelector('[data-service-host]').textContent = select.selectedOptions[0].dataset.host;
   }
 });

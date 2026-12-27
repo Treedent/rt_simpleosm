@@ -9,7 +9,7 @@ TYPO3 extension to insert OpenStreetMap maps into pages. No API key required.
 - 20 map styles that work without API key
 - Several markers per map, with 19 icons, from map records or tt_address records
 - Popups with the title and address of the markers
-- Button to find the coordinates of an address, in map records and tt_address records
+- Button to find the coordinates of an address, in map records and tt_address records, with Photon (worldwide), swisstopo (Switzerland) or Géoplateforme (France)
 - Zoom and fullscreen buttons, mini map, caption menu below the map
 - Grouping of nearby markers
 - Option to keep the map from blocking page scrolling
@@ -48,7 +48,7 @@ Updating from version 4 or 5? Read the [changelog](CHANGELOG.md) first: after th
 
 The browser of the visitor loads the map images from the server of the selected map style. Leaflet is loaded from your own server, unless you turn on the option "Use CDN" of the extension configuration.
 
-The button that finds coordinates sends the address, from the TYPO3 server, to an online service (Photon by default). The service can be changed or disabled.
+The button that finds coordinates sends the address, from the TYPO3 server, to the online service chosen by the editor: Photon, swisstopo or Géoplateforme. You can set your own service instead, or disable the button.
 
 ## Documentation
 
