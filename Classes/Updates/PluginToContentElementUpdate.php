@@ -1,5 +1,7 @@
 <?php
 
+/** @noinspection PhpUnused */
+
 declare(strict_types=1);
 
 namespace SYRADEV\RtSimpleosm\Updates;
@@ -24,11 +26,6 @@ use TYPO3\CMS\Install\Updates\AbstractListTypeToCTypeUpdate;
 #[UpgradeWizard('rtSimpleosmPluginToContentElement')]
 final class PluginToContentElementUpdate extends AbstractListTypeToCTypeUpdate
 {
-    protected function getListTypeToCTypeMapping(): array
-    {
-        return ['rtsimpleosm_sosm' => 'rtsimpleosm_sosm'];
-    }
-
     public function getTitle(): string
     {
         return 'Simple OpenStreetMap: convert plugins to content elements';
@@ -37,5 +34,10 @@ final class PluginToContentElementUpdate extends AbstractListTypeToCTypeUpdate
     public function getDescription(): string
     {
         return 'Converts the existing maps from "General Plugin" to their own content element, and the permissions of backend user groups.';
+    }
+
+    protected function getListTypeToCTypeMapping(): array
+    {
+        return ['rtsimpleosm_sosm' => 'rtsimpleosm_sosm'];
     }
 }
