@@ -180,3 +180,13 @@ If `useCdn` is on, also add `https://cdnjs.cloudflare.com`, `https://cdn.jsdeliv
           - "https://sgx.geodatenzentrum.de"
           - "https://data.geopf.fr"
           - "https://wmts.geo.admin.ch"
+
+A nonce changes with each request, so a reverse proxy or a static file cache cannot store these pages. If you use one, let TYPO3
+allow the styles and scripts of the maps by their hash instead, with these lines at the top of the same file:
+
+..  code-block:: yaml
+    :caption: config/sites/<site>/csp.yaml
+
+    behavior:
+      useNonce: false
+      useHash: true
