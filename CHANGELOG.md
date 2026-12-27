@@ -41,6 +41,7 @@ Check these points:
 - A map that cannot be displayed does not stop the other maps of the page.
 - The satellite, fullscreen and mini map buttons also react to the space bar. Screen readers announce the last two as buttons.
 - The buttons of the popup and of the mini map are translated.
+- The title of the preview of the content element is readable in the dark mode of the backend.
 
 ### Removed
 

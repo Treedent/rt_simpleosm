@@ -6,8 +6,10 @@
 
 <f:variable name="labels" value="LLL:EXT:rt_simpleosm/Resources/Private/Language/" />
 <div class="p-3" style="{backgroundStyle}">
-    <h3><core:icon identifier="rt_simpleosm-plugin-sosm" size="default" /> <f:translate key="{labels}locallang_db.xlf:tx_rt_simpleosm_sosm.name" /></h3>
     <ul class="list-group" style="opacity: 0.85;">
+        <li class="list-group-item">
+            <h3 class="mb-0"><core:icon identifier="rt_simpleosm-plugin-sosm" size="default" /> <f:translate key="{labels}locallang_db.xlf:tx_rt_simpleosm_sosm.name" /></h3>
+        </li>
         <f:if condition="{hasSelection}">
             <f:then>
                 <f:if condition="{markers}">
