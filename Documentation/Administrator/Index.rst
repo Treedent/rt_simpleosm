@@ -76,7 +76,7 @@ To adapt the HTML, copy the Fluid templates and set your paths. With the site se
     }
 
 Keep the attributes `id` and `data-rt-simpleosm` of the map, and the attribute `id` of the entries of the caption menu:
-the JavaScript needs them.
+the JavaScript needs them. The files can end with `.fluid.html`, like those of the extension, or with `.html`.
 
 ..  _admin-tt-address:
 
