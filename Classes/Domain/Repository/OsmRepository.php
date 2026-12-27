@@ -57,14 +57,18 @@ class OsmRepository extends Repository
      * Finds the markers selected in the plugin, a list of "table_uid" values, in the order of the selection.
      * Missing or hidden records are left out.
      *
+     * @param list<string>|null $tables only records of these tables, null for all
      * @return list<Osm>
      * @throws AspectNotFoundException
      * @throws Exception
      * @throws InvalidQueryException
      */
-    public function findBySelection(string $selection, ServerRequestInterface $request): array
+    public function findBySelection(string $selection, ServerRequestInterface $request, ?array $tables = null): array
     {
         $records = $this->parseSelection($selection);
+        if ($tables !== null) {
+            $records = array_values(array_filter($records, static fn(array $record): bool => in_array($record[0], $tables, true)));
+        }
         $found = [
             self::MAP_TABLE => $this->findByUids($this->getUids($records, self::MAP_TABLE)),
             self::TT_ADDRESS_TABLE => $this->findByTtAddressUids($this->getUids($records, self::TT_ADDRESS_TABLE), $request),

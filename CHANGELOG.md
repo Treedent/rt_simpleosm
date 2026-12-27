@@ -20,6 +20,7 @@ Check these points:
 ### Changed
 
 - Built on the TYPO3 14 APIs: system resources for the URLs of icons and images, Record API in the preview of the content element, FlexForm registered with the plugin, upgrade wizard of the core.
+- The preview of the content element only shows the records of the tables the editor has access to.
 - The URLs of the marker icons change when the files change, so browsers do not keep an old version.
 - The system extension Install (`typo3/cms-install`) is no longer required.
 

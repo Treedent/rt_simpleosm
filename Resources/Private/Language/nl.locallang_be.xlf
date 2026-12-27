@@ -23,6 +23,10 @@
                 <source>Please select a map record.</source>
                 <target>Selecteer een kaartrecord.</target>
             </trans-unit>
+            <trans-unit id="simpleosm.message.noAccess">
+                <source>You do not have access to some of the selected records.</source>
+                <target>U hebt geen toegang tot enkele van de geselecteerde records.</target>
+            </trans-unit>
             <trans-unit id="about.SYRADEV.title">
                 <source>About SYRADEV</source>
                 <target>Over SYRADEV</target>

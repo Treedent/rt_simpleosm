@@ -22,12 +22,18 @@
                             </li>
                         </f:for>
                     </f:then>
-                    <f:else>
+                    <f:else if="!{hasUnreadableRecords}">
                         <li class="list-group-item">
                             <core:icon identifier="actions-exclamation-triangle" />
                             <f:format.raw><f:translate key="{labels}locallang.xlf:map.label.noValidMapRecordSelected" /></f:format.raw>
                         </li>
                     </f:else>
+                </f:if>
+                <f:if condition="{hasUnreadableRecords}">
+                    <li class="list-group-item">
+                        <core:icon identifier="actions-lock" />
+                        <f:translate key="{labels}locallang_be.xlf:simpleosm.message.noAccess" />
+                    </li>
                 </f:if>
                 <li class="list-group-item">
                     <img src="{f:uri.resource(path: 'EXT:rt_simpleosm/Resources/Public/maps/map_{mapStyle}.png')}" width="85" height="85" alt="" /><br />

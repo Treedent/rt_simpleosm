@@ -24,6 +24,7 @@ use SYRADEV\RtSimpleosm\Utility\MarkerIcons;
 use SYRADEV\RtSimpleosm\Utility\PublicResource;
 use TYPO3\CMS\Backend\View\Event\PageContentPreviewRenderingEvent;
 use TYPO3\CMS\Core\Attribute\AsEventListener;
+use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationExtensionNotConfiguredException;
 use TYPO3\CMS\Core\Configuration\Exception\ExtensionConfigurationPathDoesNotExistException;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
@@ -70,8 +71,14 @@ final class PluginPreviewRenderer
         $selection = (string)($settings['MapRecord'] ?? '');
 
         $request = $event->getPageLayoutContext()->getCurrentRequest();
+        // Editors only see the content of the tables they have access to
+        $selectedTables = $this->osmRepository->getSelectedTables($selection);
+        $readableTables = array_values(array_filter(
+            $selectedTables,
+            fn(string $table): bool => $this->getBackendUser()->check('tables_select', $table)
+        ));
         $markers = [];
-        foreach ($this->osmRepository->findBySelection($selection, $request) as $marker) {
+        foreach ($this->osmRepository->findBySelection($selection, $request, $readableTables) as $marker) {
             $markers[] = [
                 'record' => $marker,
                 'icon' => MarkerIcons::getIconUrl($marker->getMarkericon(), $request),
@@ -86,6 +93,7 @@ final class PluginPreviewRenderer
             'backgroundStyle' => $this->getBackgroundStyle($request),
             'hasSelection' => $selection !== '',
             'markers' => $markers,
+            'hasUnreadableRecords' => $readableTables !== $selectedTables,
             'mapStyle' => (int)($settings['MapStyle'] ?? 0),
             'styling' => $this->getRows($settings, ['MapWidth', 'MapHeight', 'BorderRadiusMap']),
             'options' => $this->getOptions($settings),
@@ -127,6 +135,11 @@ final class PluginPreviewRenderer
         }
 
         return $rows;
+    }
+
+    private function getBackendUser(): BackendUserAuthentication
+    {
+        return $GLOBALS['BE_USER'];
     }
 
     private function getLanguageService(): LanguageService
