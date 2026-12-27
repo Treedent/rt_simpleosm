@@ -38,7 +38,7 @@ Check these points:
 - Map records without translation are still displayed in the default language if the fallback type of the site language is "strict" (Extbase leaves them out since TYPO3 14.3).
 - The label of the button that finds the coordinates is displayed again in map records.
 - A map that cannot be displayed does not stop the other maps of the page.
-- The satellite button also reacts to the space bar.
+- The satellite, fullscreen and mini map buttons also react to the space bar. Screen readers announce the last two as buttons.
 - The buttons of the popup and of the mini map are translated.
 
 ### Removed

@@ -31,6 +31,22 @@
   }
 
   /**
+   * The full screen and mini map plugins create links that only react to Enter
+   */
+  function makeButton(link) {
+    link.setAttribute('role', 'button');
+    link.addEventListener('keydown', (event) => {
+      if (event.key === ' ') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!event.repeat) {
+          link.click();
+        }
+      }
+    });
+  }
+
+  /**
    * The map follows the size of its container, which is zero in a closed tab or accordion.
    * Its markers are centred again until the view is changed, by the visitor for example.
    */
@@ -92,11 +108,13 @@
     let miniMap = null;
     if (config.miniMap) {
       miniMap = new L.Control.MiniMap(createLayers(config.layers)[0], { toggleDisplay: true, strings: config.miniMap }).addTo(map);
+      makeButton(miniMap.getContainer().querySelector('.leaflet-control-minimap-toggle-display'));
     }
     followContainerSize(map, miniMap, fitMarkers);
 
     if (config.fullscreen) {
-      map.addControl(new L.Control.Fullscreen(config.fullscreen));
+      const fullscreen = new L.Control.Fullscreen(config.fullscreen).addTo(map);
+      makeButton(fullscreen.getContainer().querySelector('a'));
     }
     // Below the full screen button
     if (config.satellite) {
